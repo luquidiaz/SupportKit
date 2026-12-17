@@ -1,0 +1,55 @@
+name: SupportExample
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    GENERATE_INFOPLIST_FILE: YES
+packages:
+  SupportKit:
+    path: ..
+targets:
+  SupportExample:
+    type: application
+    platform: iOS
+    sources: [SupportExample]
+    dependencies:
+      - package: SupportKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.SupportExample
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_NSCameraUsageDescription: "Take a photo to attach to your support request."
+        INFOPLIST_KEY_CFBundleDisplayName: SupportKit
+  SupportExampleTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [SupportExampleTests]
+    dependencies:
+      - target: SupportExample
+      - package: SupportKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.SupportExampleTests
+        ENABLE_TESTABILITY: YES
+  SupportExampleUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [SupportExampleUITests]
+    dependencies:
+      - target: SupportExample
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.SupportExampleUITests
+schemes:
+  SupportExample:
+    build:
+      targets:
+        SupportExample: all
+    test:
+      targets:
+        - SupportExampleTests
+        - SupportExampleUITests
