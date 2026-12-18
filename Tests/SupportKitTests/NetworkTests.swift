@@ -361,6 +361,65 @@ struct NetworkTests {
         #expect(try await api.unread() == SupportUnread(total: 3, replies: 3, launches: 0))
         #expect(MockURLProtocol.requests("GET", "/api/v1/tickets").first?.url?.query?.contains("status=all") == true)
     }
+
+    // MARK: 0.3
+
+    @Test func aDeviceIsRegisteredWithTheContractBody() async throws {
+        let token = String(repeating: "ab", count: 32)
+        MockURLProtocol.route([
+            "POST /api/v1/public/sessions": { _ in (201, nativeSession) },
+            "POST /api/v1/me/devices": { _ in (200, #"{"id":7}"#) },
+            "DELETE /api/v1/me/devices/\(token)": { _ in (204, "") }
+        ])
+        let api = api()
+        try await api.registerDevice(PushDevice(token: token, topic: "Endurace.FastingTimer", environment: .sandbox,
+                                                locale: "es-AR", appVersion: "5.5"))
+        try await api.unregisterDevice(token: token)
+        let sent = try #require(MockURLProtocol.requests("POST", "/api/v1/me/devices").first)
+        #expect(sent.value(forHTTPHeaderField: "Authorization") == "Bearer sps_A")
+        let body = try json(sent)
+        #expect(body["token"] as? String == token)
+        #expect(body["topic"] as? String == "Endurace.FastingTimer")
+        #expect(body["environment"] as? String == "sandbox")
+        #expect(body["platform"] as? String == "ios")
+        #expect(body["locale"] as? String == "es-AR")
+        #expect(body["app_version"] as? String == "5.5")
+        #expect(MockURLProtocol.requests("DELETE", "/api/v1/me/devices/\(token)").count == 1)
+    }
+
+    @Test func aRefusedTopicSurfacesAs422() async {
+        MockURLProtocol.route([
+            "POST /api/v1/public/sessions": { _ in (201, nativeSession) },
+            "POST /api/v1/me/devices": { _ in (422, #"{"code":"topic_not_allowed"}"#) }
+        ])
+        await #expect(throws: SupportError.http(status: 422)) {
+            try await api().registerDevice(PushDevice(token: "ab", topic: "x", environment: .production, locale: nil, appVersion: nil))
+        }
+    }
+
+    @Test func aTicketCarriesItsContext() async throws {
+        MockURLProtocol.route([
+            "POST /api/v1/public/sessions": { _ in (201, nativeSession) },
+            "POST /api/v1/tickets": { _ in (201, #"{"number":82}"#) }
+        ])
+        _ = try await api().createTicket(NewTicket(kind: .question, title: "Too expensive", description: "Too expensive",
+                                                   attachmentIDs: [], contactEmail: nil,
+                                                   context: ["source": "helpful_prompt", "reason": "too_expensive"]))
+        let body = try json(try #require(MockURLProtocol.requests("POST", "/api/v1/tickets").first))
+        #expect(body["type"] as? String == "support")
+        #expect(body["context"] as? [String: String] == ["source": "helpful_prompt", "reason": "too_expensive"])
+        #expect(body["attachment_ids"] == nil)
+    }
+
+    @Test func aShippedIdeaKeepsOnlyAnHTTPSReleaseLink() async throws {
+        MockURLProtocol.route([
+            "POST /api/v1/public/sessions": { _ in (201, nativeSession) },
+            "GET /api/v1/roadmap": { _ in (200, #"{"items":[{"id":1,"status":"launched","release_url":"https://example.com/n"},{"id":2,"status":"launched","release_url":"javascript:x"}]}"#) }
+        ])
+        let ideas = try await api().ideas()
+        #expect(ideas[0].releaseURL?.absoluteString == "https://example.com/n")
+        #expect(ideas[1].releaseURL == nil)
+    }
 }
 
 @Suite("SupportKit entry point", .serialized)

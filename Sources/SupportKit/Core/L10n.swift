@@ -125,4 +125,48 @@ enum L10n {
     static func replied(author: String, preview: String) -> String { format("banner.replied", "%1$@ replied: %2$@", author, preview) }
     static var sendFeedback: String { text("quick.feedback", "Send feedback") }
     static func unread(_ count: Int) -> String { L10n.count("unread.count", "%lld unread", count) }
+
+    // MARK: What's new
+
+    static var whatsNewTitle: String { text("whatsnew.title", "You asked, we built it") }
+    static func whatsNewSubtitle(app: String, version: String, count: Int) -> String {
+        count == 1
+            ? format("whatsnew.subtitle.one", "%1$@ %2$@ includes an idea you voted for.", app, version)
+            : format("whatsnew.subtitle.other", "%1$@ %2$@ includes ideas you voted for.", app, version)
+    }
+    /// "You and 212 others voted"; with nobody else, "You voted".
+    static func youAndOthers(_ others: Int) -> String {
+        others > 0 ? L10n.count("whatsnew.voters", "You and %lld others voted", others) : youVoted
+    }
+    static var whatsNewDone: String { text("whatsnew.done", "Got it") }
+    static var whatsNewLearnMore: String { text("whatsnew.learnMore", "Learn more") }
+
+    // MARK: Is it helping?
+
+    static func helpfulTitle(_ app: String) -> String { format("helpful.title", "Is %@ helping you?", app) }
+    static var helpfulSubtitle: String { text("helpful.subtitle", "One tap. It helps us make it better.") }
+    static var helpfulYes: String { text("helpful.yes", "Yes, a lot") }
+    static var helpfulNo: String { text("helpful.no", "Not really") }
+    static var helpfulLater: String { text("helpful.later", "Ask me later") }
+    static var helpfulThanks: String { text("helpful.thanks", "Thanks! That means a lot.") }
+    static var helpfulSent: String { text("helpful.sent", "Thanks for telling us. A person will read it.") }
+
+    static var feedbackTitle: String { text("feedback.title", "Tell us more") }
+    static var feedbackHeading: String { text("feedback.heading", "Sorry it’s not there yet") }
+    static func feedbackSubtitle(_ app: String) -> String {
+        format("feedback.subtitle", "What would make %@ better for you? A person reads every message.", app)
+    }
+    static var feedbackPlaceholder: String { text("feedback.placeholder", "Tell us in your own words") }
+    static var feedbackNote: String { text("feedback.note", "The reply arrives in Help & Feedback.") }
+    static var feedbackNotePush: String { text("feedback.note.push", "The reply arrives in Help & Feedback. We’ll notify you.") }
+
+    static func reason(_ reason: SupportFeedbackReason) -> String {
+        switch reason {
+        case .missingFeature: text("reason.missingFeature", "Missing a feature")
+        case .somethingBroken: text("reason.broken", "Something’s broken")
+        case .tooExpensive: text("reason.price", "Too expensive")
+        case .hardToUse: text("reason.hardToUse", "Hard to use")
+        case .other: text("reason.other", "Other")
+        }
+    }
 }

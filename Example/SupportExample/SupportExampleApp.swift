@@ -10,6 +10,8 @@ import UIKit
 /// - `SUPPORT_EXAMPLE_FAIL=1` the demo, offline: every call fails.
 /// - `SUPPORT_EXAMPLE_BANNER=0` no reply banner (the UI tests use it so it never covers a button).
 /// - `SUPPORT_EXAMPLE_OPEN=hub|problem|idea|question|ideas|<number>` opens that screen at launch.
+/// - `SUPPORT_EXAMPLE_WHATSNEW=1` shows "You asked, we built it" for the demo's shipped idea (5.3).
+/// - `SUPPORT_EXAMPLE_PUSH=1` turns on support notifications (permission after a ticket or a vote).
 @main
 struct SupportExampleApp: App {
     @UIApplicationDelegateAdaptor(ExampleAppDelegate.self) private var appDelegate
@@ -23,6 +25,7 @@ struct SupportExampleApp: App {
             ExampleSettingsView()
                 .supportShakeToReport()
                 .supportReplyBanner(isEnabled: ExampleConfiguration.showsBanner)
+                .supportWhatsNew(isEnabled: ExampleConfiguration.showsWhatsNew)
         }
     }
 }
@@ -37,6 +40,8 @@ enum ExampleConfiguration {
     }
 
     static var showsBanner: Bool { ProcessInfo.processInfo.environment["SUPPORT_EXAMPLE_BANNER"] != "0" }
+    static var showsWhatsNew: Bool { ProcessInfo.processInfo.environment["SUPPORT_EXAMPLE_WHATSNEW"] == "1" }
+    static var usesPush: Bool { ProcessInfo.processInfo.environment["SUPPORT_EXAMPLE_PUSH"] == "1" }
 
     static var initialDestination: SupportDestination? {
         switch ProcessInfo.processInfo.environment["SUPPORT_EXAMPLE_OPEN"] {
@@ -58,7 +63,12 @@ final class ExampleAppDelegate: NSObject, UIApplicationDelegate {
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         SupportKit.registerQuickActions()
+        if ExampleConfiguration.usesPush { SupportKit.enablePushNotifications() }
         return true
+    }
+
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        SupportKit.registerPushToken(deviceToken)
     }
 
     func application(
@@ -115,6 +125,14 @@ struct ExampleSettingsView: View {
                     SupportButton {
                         Label("Contact us", systemImage: "envelope")
                     }
+                }
+                Section {
+                    SupportHelpfulCard(alwaysShows: true)
+                        .listRowInsets(EdgeInsets())
+                    Button("Record a success moment") { SupportKit.recordSuccessMoment() }
+                        .accessibilityIdentifier("example.moment")
+                } header: {
+                    Text("Is it helping? (always shown here)")
                 }
             }
             .navigationTitle("Settings")

@@ -220,6 +220,22 @@ actor FakeBackend: SupportBackend {
         seenCalls += 1
         try check("seen")
     }
+
+    var deviceError: SupportError?
+    private(set) var registered: [PushDevice] = []
+    private(set) var unregistered: [String] = []
+    func set(deviceError: SupportError?) { self.deviceError = deviceError }
+
+    func registerDevice(_ device: PushDevice) async throws {
+        try check("device")
+        if let deviceError { throw deviceError }
+        registered.append(device)
+    }
+
+    func unregisterDevice(token: String) async throws {
+        try check("undevice")
+        unregistered.append(token)
+    }
 }
 
 extension TicketSummary {

@@ -2,6 +2,24 @@
 
 All notable changes to this package. Apps pin an exact version; see the README.
 
+## 0.3.0 (2026-12-18)
+
+Notifications, "You asked, we built it" and "Is <App> helping you?". Nothing from 0.2 changes: an app that updates without new calls works as before.
+
+### Added
+- Notifications: `enablePushNotifications()`, `registerPushToken(_:)`, `handleNotification(_:)`, `presentationOptions(for:)`, `isSupportNotification(_:)` and `pushEnvironment`.
+  - Permission is asked after the first ticket, reply or vote, never at launch. If it's already granted, the package registers without asking.
+  - The token goes to `POST /me/devices` once there's something to notify about. It's sent again when the token, build or language changes, and monthly. A replaced token is removed with `DELETE /me/devices/:token`.
+  - The environment comes from the provisioning profile (sandbox in development and the Simulator, production in TestFlight and the App Store).
+  - Tapping a reply opens the thread; tapping a launch opens "You asked, we built it". Without an app delegate for notifications, the package installs its own.
+- `.supportWhatsNew(isEnabled:)`: shipped ideas the person voted for, once, only when this version has them. Closing it marks them as seen.
+- `SupportHelpfulCard` and `recordSuccessMoment()`: after 3 moments, once per version, at most every 90 days, not in the first session (`helpfulPromptRules`). Yes → StoreKit `requestReview`. Not really → "Tell us more" with five reasons, sent as a ticket with `context`.
+- `SupportKit.onEvent` with `SupportEvent` (`name` and `parameters` for analytics).
+- 25 strings in the 18 languages. A test checks that the card never mentions ratings (guideline 5.6.1).
+
+### Changed
+- `SupportPresenter` presents any package screen (used by notifications).
+
 ## 0.2.0 (2026-12-18)
 
 The web view is gone: support is now native SwiftUI, and the screens look like iOS Settings and Messages.

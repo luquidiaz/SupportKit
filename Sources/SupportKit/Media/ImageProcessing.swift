@@ -89,4 +89,10 @@ enum SupportWindows {
         }
         return controller
     }
+
+    /// Something is presented over the app's root (a sheet, a paywall, an alert): don't add another.
+    static var isPresentingModal: Bool {
+        guard let root = keyWindow()?.rootViewController else { return true }
+        return root.presentedViewController != nil
+    }
 }

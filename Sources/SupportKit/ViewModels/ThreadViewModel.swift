@@ -122,6 +122,7 @@ final class ThreadViewModel {
             try await backend.comment(on: number, content: draft.trimmingCharacters(in: .whitespacesAndNewlines), attachmentIDs: ids)
             draft = ""
             pending = []
+            SupportKit.engaged()
             if csatState == .unanswered { csatState = .dismissed }
             self.detail = try await backend.ticket(number)
         } catch {

@@ -164,6 +164,7 @@ struct IdeaDTO: Decodable {
     var mine: Bool?
     var launchedAt: FlexibleDate?
     var launchedVersion: String?
+    var releaseUrl: String?
 
     var model: Idea? {
         guard let id else { return nil }
@@ -176,7 +177,8 @@ struct IdeaDTO: Decodable {
             voted: voted ?? hasVoted ?? false,
             mine: mine ?? false,
             launchedAt: launchedAt?.date,
-            launchedVersion: launchedVersion
+            launchedVersion: launchedVersion,
+            releaseURL: releaseUrl.flatMap(URL.init(string:)).flatMap { $0.scheme?.lowercased() == "https" ? $0 : nil }
         )
     }
 
@@ -238,11 +240,37 @@ struct CreateTicketBody: Encodable {
     var type: String
     var attachmentIDs: [Int]?
     var contactEmail: String?
+    /// Free-form context the console shows next to the ticket (`source`, `reason`).
+    var context: [String: String]?
 
     enum CodingKeys: String, CodingKey {
-        case title, description, type
+        case title, description, type, context
         case attachmentIDs = "attachment_ids"
         case contactEmail = "contact_email"
+    }
+}
+
+/// `POST /me/devices`. `topic` is the bundle id; the server only accepts the app's own.
+struct DeviceBody: Encodable {
+    var token: String
+    var topic: String
+    var environment: String
+    var platform: String
+    var locale: String?
+    var appVersion: String?
+
+    init(_ device: PushDevice) {
+        token = device.token
+        topic = device.topic
+        environment = device.environment.rawValue
+        platform = "ios"
+        locale = device.locale
+        appVersion = device.appVersion
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case token, topic, environment, platform, locale
+        case appVersion = "app_version"
     }
 }
 

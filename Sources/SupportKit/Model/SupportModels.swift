@@ -113,6 +113,22 @@ struct Idea: Equatable, Sendable, Identifiable {
     var mine: Bool
     var launchedAt: Date?
     var launchedVersion: String?
+    /// Release notes for the launch (`https` only).
+    var releaseURL: URL?
+
+    init(id: Int, title: String, description: String, status: IdeaStatus, voteCount: Int, voted: Bool, mine: Bool,
+         launchedAt: Date?, launchedVersion: String?, releaseURL: URL? = nil) {
+        self.id = id
+        self.title = title
+        self.description = description
+        self.status = status
+        self.voteCount = voteCount
+        self.voted = voted
+        self.mine = mine
+        self.launchedAt = launchedAt
+        self.launchedVersion = launchedVersion
+        self.releaseURL = releaseURL
+    }
 }
 
 struct VoteResult: Equatable, Sendable {
@@ -148,6 +164,7 @@ struct NewTicket: Equatable, Sendable {
     var description: String
     var attachmentIDs: [Int]
     var contactEmail: String?
+    var context: [String: String]? = nil
 
     /// The API asks for a title: the first line of the message, shortened.
     static func title(from description: String, limit: Int = 80) -> String {

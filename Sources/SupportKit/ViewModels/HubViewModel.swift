@@ -57,6 +57,7 @@ final class HubViewModel {
             if state != .loaded { state = .failed }
         }
         if let list = await ideaList { ideas = list }
+        if hasConversations || ideas.contains(where: \.voted) { SupportKit.engaged(prompt: false) }
         await reportSeenIfShowingLaunches(backend)
     }
 

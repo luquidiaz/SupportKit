@@ -199,4 +199,12 @@ actor DemoBackend: SupportBackend {
         try check()
         launchesSeen = true
     }
+
+    func registerDevice(_ device: PushDevice) async throws {
+        try check()
+    }
+
+    func unregisterDevice(token: String) async throws {
+        try check()
+    }
 }

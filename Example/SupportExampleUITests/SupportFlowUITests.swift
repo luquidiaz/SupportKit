@@ -5,12 +5,16 @@ import XCTest
 @MainActor
 final class SupportFlowUITests: XCTestCase {
 
-    private func launch(failing: Bool = false, banner: Bool = false) -> XCUIApplication {
+    private func launch(failing: Bool = false, banner: Bool = false, whatsNew: Bool = false) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchEnvironment["SUPPORT_EXAMPLE_BANNER"] = banner ? "1" : "0"
         if failing { app.launchEnvironment["SUPPORT_EXAMPLE_FAIL"] = "1" }
         if banner { app.launchArguments += ["-SupportKit.shownReplies", "()"] }
+        if whatsNew {
+            app.launchEnvironment["SUPPORT_EXAMPLE_WHATSNEW"] = "1"
+            app.launchArguments += ["-SupportKit.whatsNew.seen", "()"]
+        }
         app.launch()
         return app
     }
@@ -91,5 +95,24 @@ final class SupportFlowUITests: XCTestCase {
         let app = launch(banner: true)
         waitFor(app, "support.banner", timeout: 8).tap()
         _ = waitFor(app, "support.thread.text")
+    }
+
+    func testShippedIdeasYouVotedForShowOnce() {
+        let app = launch(whatsNew: true)
+        _ = waitFor(app, "support.whatsNew.idea.4", timeout: 8)
+        waitFor(app, "support.whatsNew.done").tap()
+        XCTAssertTrue(element(app, "support.row").waitForExistence(timeout: 5))
+    }
+
+    func testNotReallySendsTheFeedbackAsATicket() {
+        let app = launch()
+        _ = waitFor(app, "support.row")
+        let no = element(app, "support.helpful.no")
+        for _ in 0..<4 where !no.isHittable { app.swipeUp() }
+        XCTAssertTrue(no.waitForExistence(timeout: 5), "support.helpful.no never showed up")
+        no.tap()
+        waitFor(app, "support.feedback.reason.too_expensive").tap()
+        waitFor(app, "support.feedback.send").tap()
+        _ = waitFor(app, "support.helpful.thanks")
     }
 }

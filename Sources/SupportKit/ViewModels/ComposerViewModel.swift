@@ -119,6 +119,7 @@ final class ComposerViewModel {
                 attachmentIDs: ids,
                 contactEmail: showsEmail && !trimmedEmail.isEmpty ? trimmedEmail : nil
             ))
+            SupportKit.engaged()
             return ticket.number
         } catch {
             failed = true

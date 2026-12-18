@@ -19,6 +19,8 @@ protocol SupportBackend: Sendable {
     func similarIdeas(_ query: String) async throws -> [Idea]
     func vote(_ id: Int, on: Bool) async throws -> VoteResult
     func markIdeasSeen() async throws
+    func registerDevice(_ device: PushDevice) async throws
+    func unregisterDevice(token: String) async throws
 }
 
 /// Local ranking for servers without `GET /roadmap/similar`: shared words with the title count double.

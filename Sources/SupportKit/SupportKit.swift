@@ -12,7 +12,7 @@ import SwiftUI
 /// - **Accounts** (apps with a backend): `configure(appSlug:sessionTokenProvider:)`, or the 0.1
 ///   `configure(appSlug:urlProvider:)`, whose single-use link is exchanged for a session.
 public enum SupportKit {
-    public static let version = "0.2.0"
+    public static let version = "0.3.0"
 
     struct State: Sendable {
         var appSlug: String
@@ -154,6 +154,7 @@ public enum SupportKit {
 
     static func install(_ new: State) {
         state.withLock { $0 = new }
+        HelpfulPromptStore().noteSession()
         Task { @MainActor in SupportCenter.shared.reset() }
     }
 

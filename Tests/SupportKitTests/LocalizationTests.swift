@@ -27,7 +27,13 @@ struct LocalizationTests {
         "support.loading", "support.ok", "support.retry", "thread.addPhoto",
         "thread.closed", "thread.csat.no", "thread.csat.question", "thread.csat.thanks",
         "thread.csat.yes", "thread.image", "thread.placeholder", "thread.team",
-        "thread.today", "thread.yesterday", "unread.count"
+        "thread.today", "thread.yesterday", "unread.count",
+        "feedback.heading", "feedback.note", "feedback.note.push", "feedback.placeholder",
+        "feedback.subtitle", "feedback.title", "helpful.later", "helpful.no",
+        "helpful.sent", "helpful.subtitle", "helpful.thanks", "helpful.title",
+        "helpful.yes", "reason.broken", "reason.hardToUse", "reason.missingFeature",
+        "reason.other", "reason.price", "whatsnew.done", "whatsnew.learnMore",
+        "whatsnew.subtitle.one", "whatsnew.subtitle.other", "whatsnew.title", "whatsnew.voters"
     ]
 
     @Test(arguments: languages)
@@ -49,6 +55,31 @@ struct LocalizationTests {
         let bundle = try #require(Bundle(path: path))
         #expect(bundle.localizedString(forKey: "support.error.message", value: nil, table: nil).contains("Revisá"))
         #expect(bundle.localizedString(forKey: "composer.footer.idea", value: nil, table: nil).contains("tocá"))
+        #expect(bundle.localizedString(forKey: "feedback.title", value: nil, table: nil) == "Contanos más")
+        #expect(bundle.localizedString(forKey: "helpful.later", value: nil, table: nil).hasPrefix("Preguntame"))
+    }
+
+    /// App Review 5.6.1: the card asks whether the app helps; it never mentions ratings, reviews or stars.
+    @Test(arguments: languages)
+    func theHelpfulCardNeverTalksAboutRatings(language: String) throws {
+        let path = try #require(
+            Bundle.module.path(forResource: language, ofType: "lproj")
+                ?? Bundle.module.path(forResource: language.replacingOccurrences(of: "-", with: "_"), ofType: "lproj")
+        )
+        let bundle = try #require(Bundle(path: path))
+        let banned = ["rate", "rating", "review", "star", "reseña", "calific", "estrella", "avalia", "bewert", "note", "étoile",
+                      "recensi", "valuta", "stell", "評価", "レビュー", "별점", "리뷰", "评分", "評分", "星", "puan", "ulasan", "ocen",
+                      "gwiazd", "đánh giá", "beoordel", "recension", "betyg"]
+        for key in ["helpful.title", "helpful.subtitle", "helpful.yes", "helpful.no", "helpful.later", "helpful.thanks"] {
+            let value = bundle.localizedString(forKey: key, value: nil, table: nil).lowercased()
+            for word in banned { #expect(!value.contains(word), "\(language) \(key): \(value)") }
+        }
+    }
+
+    @Test func votersPluralize() throws {
+        #expect(try plural("whatsnew.voters", 1, "en") == "You and 1 other voted")
+        #expect(try plural("whatsnew.voters", 212, "en") == "You and 212 others voted")
+        #expect(try plural("whatsnew.voters", 5, "pl") == "Ty i jeszcze 5 osób")
     }
 
     private func plural(_ key: String, _ count: Int, _ language: String) throws -> String {

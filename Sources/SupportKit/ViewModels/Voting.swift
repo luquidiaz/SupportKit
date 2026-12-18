@@ -21,6 +21,7 @@ enum Voting {
             confirmed.voteCount = result.voteCount
             confirmed.voted = result.voted
             update(confirmed)
+            if confirmed.voted { SupportKit.engaged() }
             return true
         } catch {
             update(idea)

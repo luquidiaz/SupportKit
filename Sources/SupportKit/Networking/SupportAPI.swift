@@ -72,7 +72,8 @@ struct SupportAPI: SupportBackend {
             description: ticket.description,
             type: ticket.kind.apiType,
             attachmentIDs: ticket.attachmentIDs.isEmpty ? nil : ticket.attachmentIDs,
-            contactEmail: ticket.contactEmail
+            contactEmail: ticket.contactEmail,
+            context: ticket.context
         )
         return try HTTPTransport.decode(TicketDTO.self, from: try await call("POST", "api/v1/tickets", json: body)).summary
     }
@@ -179,6 +180,18 @@ struct SupportAPI: SupportBackend {
         } catch SupportError.http(status: 404) {
             // Older server: nothing to mark.
         }
+    }
+
+    // MARK: Push
+
+    /// `POST /me/devices`. A 422 means the server won't take this token (`topic_not_allowed`, bad token).
+    func registerDevice(_ device: PushDevice) async throws {
+        try await call("POST", "api/v1/me/devices", json: DeviceBody(device))
+    }
+
+    /// `DELETE /me/devices/:token`. Idempotent on the server.
+    func unregisterDevice(token: String) async throws {
+        try await call("DELETE", "api/v1/me/devices/\(token)")
     }
 }
 

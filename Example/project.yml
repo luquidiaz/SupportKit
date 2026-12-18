@@ -24,6 +24,7 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_NSCameraUsageDescription: "Take a photo to attach to your support request."
         INFOPLIST_KEY_CFBundleDisplayName: SupportKit
+        MARKETING_VERSION: "5.3"
   SupportExampleTests:
     type: bundle.unit-test
     platform: iOS
