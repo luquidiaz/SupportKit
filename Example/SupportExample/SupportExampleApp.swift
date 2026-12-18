@@ -1,15 +1,19 @@
-import SupportKit
+@_spi(Demo) import SupportKit
 import SwiftUI
+import UIKit
 
 /// Host app to try the package by hand and to run its UI tests.
 ///
-/// No real key lives here. Pick a mode with environment variables (Scheme → Run → Arguments):
+/// It starts on an in-memory demo service (no network). No real key lives here; pick a mode with
+/// environment variables (Scheme → Run → Arguments):
 /// - `SUPPORT_EXAMPLE_PUBLIC_KEY=spp_…` anonymous mode against the real API.
-/// - `SUPPORT_EXAMPLE_URL=https://soporte.fichai.com/sso?app=…&token=spl_…` account mode with a link you pasted
-///   (single use: it works once).
-/// - `SUPPORT_EXAMPLE_FAIL=1` account mode whose provider throws, to see the error state.
+/// - `SUPPORT_EXAMPLE_FAIL=1` the demo, offline: every call fails.
+/// - `SUPPORT_EXAMPLE_BANNER=0` no reply banner (the UI tests use it so it never covers a button).
+/// - `SUPPORT_EXAMPLE_OPEN=hub|problem|idea|question|ideas|<number>` opens that screen at launch.
 @main
 struct SupportExampleApp: App {
+    @UIApplicationDelegateAdaptor(ExampleAppDelegate.self) private var appDelegate
+
     init() {
         ExampleConfiguration.apply()
     }
@@ -17,46 +21,107 @@ struct SupportExampleApp: App {
     var body: some Scene {
         WindowGroup {
             ExampleSettingsView()
+                .supportShakeToReport()
+                .supportReplyBanner(isEnabled: ExampleConfiguration.showsBanner)
         }
     }
 }
 
 enum ExampleConfiguration {
-    struct Failure: Error {}
-
     static func apply(environment: [String: String] = ProcessInfo.processInfo.environment) {
         if let key = environment["SUPPORT_EXAMPLE_PUBLIC_KEY"], !key.isEmpty {
             SupportKit.configure(appSlug: "example", publicKey: key)
-        } else if environment["SUPPORT_EXAMPLE_FAIL"] == "1" {
-            SupportKit.configure(appSlug: "example", urlProvider: { throw Failure() })
         } else {
-            let link = environment["SUPPORT_EXAMPLE_URL"] ?? "https://soporte.fichai.com/sso?app=example&token=spl_REPLACE_ME"
-            SupportKit.configure(appSlug: "example", urlProvider: { URL(string: link)! })
+            SupportKit.configureDemo(appSlug: "example", failing: environment["SUPPORT_EXAMPLE_FAIL"] == "1")
+        }
+    }
+
+    static var showsBanner: Bool { ProcessInfo.processInfo.environment["SUPPORT_EXAMPLE_BANNER"] != "0" }
+
+    static var initialDestination: SupportDestination? {
+        switch ProcessInfo.processInfo.environment["SUPPORT_EXAMPLE_OPEN"] {
+        case "hub": .hub
+        case "problem": .problem
+        case "idea": .idea
+        case "question": .question
+        case "ideas": .ideas
+        case let value?: Int(value).map(SupportDestination.thread)
+        case nil: nil
         }
     }
 }
 
+/// Home Screen quick actions go through a scene delegate: that's where iOS hands them over.
+final class ExampleAppDelegate: NSObject, UIApplicationDelegate {
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
+        SupportKit.registerQuickActions()
+        return true
+    }
+
+    func application(
+        _ application: UIApplication,
+        configurationForConnecting connectingSceneSession: UISceneSession,
+        options: UIScene.ConnectionOptions
+    ) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
+        configuration.delegateClass = ExampleSceneDelegate.self
+        return configuration
+    }
+}
+
+final class ExampleSceneDelegate: NSObject, UIWindowSceneDelegate {
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        if let item = connectionOptions.shortcutItem { _ = SupportKit.handle(shortcutItem: item) }
+    }
+
+    func windowScene(
+        _ windowScene: UIWindowScene,
+        performActionFor shortcutItem: UIApplicationShortcutItem,
+        completionHandler: @escaping (Bool) -> Void
+    ) {
+        completionHandler(SupportKit.handle(shortcutItem: shortcutItem))
+    }
+}
+
 struct ExampleSettingsView: View {
-    @State private var showSupport = false
+    @State private var destination = ExampleConfiguration.initialDestination
 
     var body: some View {
         NavigationStack {
             Form {
-                Section("Ready-made row") {
+                Section {
                     SupportRow()
+                } header: {
+                    Text("Ready-made row")
+                }
+                Section("Straight to a screen") {
+                    Button("Report a problem") { destination = .problem }
+                        .accessibilityIdentifier("example.problem")
+                    Button("Suggest a feature") { destination = .idea }
+                        .accessibilityIdentifier("example.idea")
+                    Button("All ideas") { destination = .ideas }
+                        .accessibilityIdentifier("example.ideas")
+                    Button("Open conversation #1042") { destination = .thread(1042) }
+                        .accessibilityIdentifier("example.thread")
+                }
+                Section("From outside SwiftUI") {
+                    Button("SupportKit.present(.question)") { SupportKit.present(.question) }
+                        .accessibilityIdentifier("example.present")
                 }
                 Section("Your own button") {
                     SupportButton {
                         Label("Contact us", systemImage: "envelope")
                     }
                 }
-                Section("Your own trigger") {
-                    Button("Open support") { showSupport = true }
-                        .accessibilityIdentifier("example.open")
-                }
             }
             .navigationTitle("Settings")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { SupportToolbarButton() }
+            }
         }
-        .supportSheet(isPresented: $showSupport)
+        .supportSheet(item: $destination)
     }
 }

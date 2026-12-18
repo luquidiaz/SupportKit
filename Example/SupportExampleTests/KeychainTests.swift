@@ -23,4 +23,15 @@ struct KeychainTests {
         #expect(UUID(uuidString: first) != nil)
         #expect(DeviceIdentity(store: store).deviceID() == first)
     }
+
+    @Test func theSessionStaysOnThisDevice() {
+        let store = KeychainSessionStore(appSlug: "tests-\(UUID().uuidString)")
+        defer { store.clear() }
+        #expect(store.load() == nil)
+        let session = StoredSession(token: "sps_TEST", expiresAt: Date(timeIntervalSince1970: 1_893_456_000), fingerprint: "{}")
+        store.save(session)
+        #expect(store.load() == session)
+        store.clear()
+        #expect(store.load() == nil)
+    }
 }
