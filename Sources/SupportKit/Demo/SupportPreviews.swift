@@ -1,27 +1,37 @@
 #if DEBUG
 import SwiftUI
 
-private struct PreviewFailure: Error {}
-
-#Preview("Loading") {
-    SupportView(model: SupportViewModel(fetchURL: {
-        try await Task.sleep(for: .seconds(3600))
-        throw PreviewFailure()
-    }))
+#Preview("Hub") {
+    let _ = SupportKit.configureDemo()
+    SupportView()
 }
 
-#Preview("Error") {
-    SupportView(model: SupportViewModel(fetchURL: { throw PreviewFailure() }))
+#Preview("Hub, dark") {
+    let _ = SupportKit.configureDemo()
+    SupportView().preferredColorScheme(.dark)
 }
 
-#Preview("Error, dark") {
-    SupportView(model: SupportViewModel(fetchURL: { throw PreviewFailure() }))
-        .preferredColorScheme(.dark)
+#Preview("Hub, offline") {
+    let _ = SupportKit.configureDemo(failing: true)
+    SupportView()
 }
 
-#Preview("Settings row") {
-    Form {
-        SupportRow()
+#Preview("Idea composer") {
+    let _ = SupportKit.configureDemo()
+    ComposerView(kind: .idea) { _ in }
+}
+
+#Preview("Thread") {
+    let _ = SupportKit.configureDemo()
+    NavigationStack { ThreadView(number: 1042) }
+}
+
+#Preview("Settings row and toolbar") {
+    let _ = SupportKit.configureDemo()
+    NavigationStack {
+        Form { SupportRow() }
+            .toolbar { SupportToolbarButton() }
+            .navigationTitle("Settings")
     }
 }
 #endif

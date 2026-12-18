@@ -3,9 +3,9 @@ import Foundation
 /// Where the support service lives. Apps use `.production`; the other
 /// initializer exists for staging and for tests.
 public struct SupportEnvironment: Sendable, Equatable {
-    /// Base URL of the public API (`/api/v1/public/...`).
+    /// Base URL of the API (the package calls `/api/v1/...` under it).
     public var apiBaseURL: URL
-    /// The only host the widget may navigate to inside the app.
+    /// Host of the single-use links an account backend may hand over (`/sso?token=spl_…`).
     public var webHost: String
 
     public init(apiBaseURL: URL, webHost: String) {
@@ -18,7 +18,7 @@ public struct SupportEnvironment: Sendable, Equatable {
         webHost: "soporte.fichai.com"
     )
 
-    /// A URL the widget may load: `https` on `webHost` (plain `http` only for `localhost`).
+    /// A link the package may take a token from: `https` on `webHost` (plain `http` only for `localhost`).
     func isTrusted(_ url: URL) -> Bool {
         guard let host = url.host?.lowercased(), host == webHost.lowercased() else { return false }
         switch url.scheme?.lowercased() {
