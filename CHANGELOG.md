@@ -2,6 +2,44 @@
 
 All notable changes to this package. Apps pin an exact version; see the README.
 
+## 0.2.0 (2026-12-18)
+
+The web view is gone: support is now native SwiftUI, and the screens look like iOS Settings and Messages.
+
+### Added
+- Hub ("Help & Feedback"):
+  - Report a problem, Suggest a feature, Ask a question.
+  - Your conversations, with unread dots, previews and resolved ones collapsed.
+  - Popular ideas with votes, and "New in <App>" for shipped ideas.
+- Composer sheet:
+  - The screenshot is attached and can be removed. Photo library and camera.
+  - Optional email in anonymous mode.
+  - For ideas, "Is it one of these?" shows similar ideas with inline votes while you type.
+- Thread:
+  - Messages-style bubbles, day separators and image thumbnails that open full screen.
+  - A composer bar with photos, and pull to refresh.
+  - "Did this solve it?": Yes closes the ticket and rates it; Not yet focuses the composer.
+- Ideas list: grouped by In progress / Planned / Under review / Shipped, with search and a "+" button. Opening it marks launches as seen.
+- Fast access:
+  - `SupportToolbarButton`, `.supportShakeToReport()` and `.supportReplyBanner()`.
+  - Home Screen quick actions (`registerQuickActions`, `handle(shortcutItem:)`).
+  - `SupportKit.present(_:)` and `.supportSheet(item:)` with `SupportDestination`.
+- `configure(appSlug:sessionTokenProvider:unreadProvider:)` for apps whose backend creates support sessions.
+- `SupportKit.tint`, `SupportUnread`, `SupportHubView`, and `SupportRowPresentation` (`.sheet` / `.push`).
+- Native sessions:
+  - `POST /public/sessions` with `client: "native"`. The `sps_…` token is kept in the Keychain on this device only, and a new one is created after a 401 or when the purchaser, build or language changes.
+  - It falls back to exchanging the 0.1 link when the server still answers with a URL.
+
+### Changed
+- `SupportRow` is now "Help & Feedback" and opens a sheet (or pushes with `presentation: .push`).
+- `unreadCount()` also counts launched ideas you voted for.
+- Photos are scaled down (long side 2048 px, JPEG) before upload.
+- 67 strings in the same 18 languages, with plurals.
+
+### Removed
+- `WKWebView`, the full-screen cover and the navigation policy.
+- `NSMicrophoneUsageDescription` is no longer needed.
+
 ## 0.1.0 (2026-12-17)
 
 First release.

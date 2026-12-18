@@ -1,22 +1,24 @@
 # SupportKit
 
-One support entry point for every iOS app: a full-screen, native-framed web view of the central support widget (`https://soporte.fichai.com`), opened with a fresh single-use link every time.
+Help & Feedback for every iOS app, built natively in SwiftUI. It talks to the central support service (`https://api.soporte.fichai.com`).
 
-- Full screen (`fullScreenCover`) with a plain top bar and an X. No glass capsules, no sheet.
-- Two ways to get the link: **anonymous** apps ask the support API with a per-app public key; apps **with accounts** ask their own backend.
-- Loading and error states with retry, file uploads (photos, camera, files), pull to refresh, light and dark.
-- Navigation is locked to `soporte.fichai.com`: other links and `mailto:` open in Safari/Mail.
-- Unread count for a badge: `SupportKit.unreadCount()`.
-- 18 languages for the package's own strings.
-- iOS 17+, Swift 6 strict concurrency, **no dependencies** (it does not import RevenueCat or Firebase).
+- A **hub** that looks like iOS Settings. It has three actions (Report a problem, Suggest a feature, Ask a question), your conversations with unread dots, the most popular ideas with votes, and what shipped recently.
+- A **composer** sheet. It attaches a screenshot and lets the person leave an optional email. When someone suggests an idea, it shows similar ideas as they type, so they can vote instead of filing a duplicate.
+- **Threads** look like Messages. They have photos, pull to refresh, and a "Did this solve it?" prompt.
+- An **Ideas** list grouped by status (In progress, Planned, Under review, Shipped), with search and votes.
+- **Fast access**: a toolbar button with a badge, shake to report, a reply banner, Home Screen quick actions and `SupportKit.present(_:)`.
+- Anonymous apps use a per-app public key. Apps with accounts get a session from their own backend.
+- Offline and error states have a retry. Votes change on screen right away and go back if the server rejects them. Images are scaled down before upload.
+- Strings in 18 languages, Dynamic Type, VoiceOver and dark mode. The app's tint is used throughout.
+- iOS 17+, Swift 6 strict concurrency, **no dependencies**: it doesn't import RevenueCat or Firebase, and it has no web view.
 
 ## Install
 
-In Xcode: File → Add Package Dependencies → `https://github.com/luquidiaz/SupportKit`, rule "Exact Version" (`0.1.0`). Add the `SupportKit` product to the app target.
+In Xcode, go to File → Add Package Dependencies, enter `https://github.com/luquidiaz/SupportKit` and choose the rule "Exact Version" (`0.2.0`). Add the `SupportKit` product to the app target.
 
-## Integration in 5 minutes: apps without accounts (Endurance)
+## Integration: apps without accounts (Endurance)
 
-**1. Configure once at launch** (the `spp_…` key is public by design, it ships in the binary; get it from the support console for the app):
+**1. Configure once at launch.** The `spp_…` key is public by design and ships in the binary. Get it from the support console for the app.
 
 ```swift
 import SupportKit
@@ -30,107 +32,170 @@ struct MyApp: App {
 }
 ```
 
-**2. Optional: tell support who is paying.** Pass RevenueCat's appUserID and the active entitlement ids whenever you have them. The package never imports RevenueCat:
+**2. Optional: tell support who is paying.** Pass RevenueCat's appUserID and the active entitlement ids whenever you have them:
 
 ```swift
 SupportKit.setPurchaser(id: Purchases.shared.appUserID,
                         entitlements: Array(customerInfo.entitlements.active.keys))
 ```
 
-**3. Add the entry point.** A Settings row, ready to use (icon, "Help & Support", unread badge, chevron):
+**3. Replace the old "Contact support", "Suggest a feature" and "Send feedback" rows with one row:**
 
 ```swift
 Form {
-    SupportRow()
+    SupportRow()          // "Help & Feedback", red unread badge, chevron; opens the hub as a sheet
 }
 ```
 
-Or your own button, or your own trigger:
+**4. Info.plist.** `NSCameraUsageDescription` is required (for example, "Take a photo to attach to your support request."). The composer and threads offer "Take Photo" only when the key is present, so a missing key hides the option and never crashes the app. Choosing photos needs no key because `PhotosPicker` runs out of process. No microphone key is needed.
 
-```swift
-SupportButton { Label("Contact us", systemImage: "envelope") }
+The device id is a UUID kept in the Keychain, so it survives reinstalling the app. The session (`sps_…`, 30 days) is also kept in the Keychain on this device only, and a new one is created after a 401. Each session carries the app version, build, iOS version, device model, preferred language and purchaser.
 
-Button("Help") { showSupport = true }
-    .supportSheet(isPresented: $showSupport)
-```
+## Integration: apps with accounts (WIP)
 
-**4. Info.plist.** Add `NSCameraUsageDescription` (for example "Take a photo to attach to your support request."): the web view offers "Take Photo" when a ticket asks for an attachment, and without the key iOS closes the app when the person taps it. Choosing photos and files needs nothing. Add `NSMicrophoneUsageDescription` only if you expect people to attach videos with sound.
-
-That's it. The device id is a UUID kept in the Keychain (it survives reinstalling the app), and the app version, build, iOS version, device model and the preferred language are sent with the request.
-
-## Integration in 5 minutes: apps with accounts (WIP)
-
-The app's backend creates the link (with the real user) and the app hands it over:
+Your backend creates the support session for the signed-in person, and the package asks for it when there is none or after a 401:
 
 ```swift
 SupportKit.configure(
     appSlug: "wip",
-    urlProvider: {
-        // Runs every time support opens: the link is single use, never cache it.
-        try await api.supportLink()          // returns https://soporte.fichai.com/sso?app=wip&token=spl_…
-    },
-    unreadProvider: {                         // optional, feeds the badge
-        try await api.supportUnreadCount()
-    }
+    sessionTokenProvider: { try await api.supportSessionToken() },  // returns "sps_…"
+    unreadProvider: nil                                              // optional; without it the badge asks the API
 )
 ```
 
-Everything else is the same: `SupportRow()`, `SupportButton`, `.supportSheet(isPresented:)`, and the Info.plist keys. `setPurchaser` does nothing in this mode.
+Until WIP's backend can create native sessions, the 0.1 contract still works. Return the single-use link and the package exchanges it for a session through `POST /api/v1/sessions/exchange`:
 
-The link must be `https` on `soporte.fichai.com`; anything else is rejected before it loads, so a bug (or a hijacked backend) can't send the token elsewhere.
+```swift
+SupportKit.configure(appSlug: "wip", urlProvider: { try await api.supportLink() })
+```
+
+In accounts mode there is no email field (support already knows the person), and the token is kept in memory only.
+
+## Fast access
+
+```swift
+// A toolbar button with an unread dot.
+.toolbar { ToolbarItem(placement: .topBarTrailing) { SupportToolbarButton() } }
+
+// Shaking the phone opens "Report a problem" with a screenshot attached (which the person can remove). Opt-in, on the root view.
+ContentView().supportShakeToReport()
+
+// When the app comes to the foreground, a banner says "Sofi replied: …". Tapping it opens the thread.
+// Swiping it up dismisses it. Each reply is announced once.
+ContentView().supportReplyBanner()
+
+// Open any screen from SwiftUI...
+@State private var destination: SupportDestination?
+Button("Report a bug") { destination = .problem }
+    .supportSheet(item: $destination)
+
+// ...or from anywhere (UIKit, notifications, a deep link): it presents on the top view controller.
+SupportKit.present(.idea)       // .hub, .problem, .idea, .question, .ideas, .thread(1042)
+```
+
+**Home Screen quick actions** ("Send feedback" and "Suggest a feature"). Register them at launch; the app's own quick actions are kept. iOS hands quick actions to the scene delegate:
+
+```swift
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        SupportKit.registerQuickActions()
+        return true
+    }
+
+    func application(_ application: UIApplication, configurationForConnecting session: UISceneSession,
+                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: nil, sessionRole: session.role)
+        configuration.delegateClass = SceneDelegate.self
+        return configuration
+    }
+}
+
+final class SceneDelegate: NSObject, UIWindowSceneDelegate {
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        if let item = options.shortcutItem { _ = SupportKit.handle(shortcutItem: item) }   // cold launch
+    }
+
+    func windowScene(_ windowScene: UIWindowScene, performActionFor item: UIApplicationShortcutItem,
+                     completionHandler: @escaping (Bool) -> Void) {
+        completionHandler(SupportKit.handle(shortcutItem: item))                           // already running
+    }
+}
+// In the App: @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+```
+
+`SupportKit.handle(shortcutItem:)` returns `false` for quick actions that aren't SupportKit's.
+
+**Shake caveat.** Shake detection overrides `UIWindow.motionEnded(_:with:)` and posts a notification, which only `.supportShakeToReport()` listens to. If your app overrides `motionEnded` in its own `UIWindow` subclass, call `super` there.
 
 ## API
 
 ```swift
 enum SupportKit {
     static let version: String
-    static func configure(appSlug: String, publicKey: String, purchaserID: String? = nil,
-                          entitlements: [String]? = nil, environment: SupportEnvironment = .production)
-    static func configure(appSlug: String, urlProvider: @escaping @Sendable () async throws -> URL,
-                          unreadProvider: (@Sendable () async throws -> Int)? = nil,
-                          environment: SupportEnvironment = .production)
-    static func setPurchaser(id: String?, entitlements: [String]? = nil)
-    static func unreadCount() async -> Int     // never throws; offline or not configured reads 0
-    static var isConfigured: Bool { get }
-    static var appSlug: String? { get }
+    static func configure(appSlug:publicKey:purchaserID:entitlements:environment:)     // anonymous
+    static func configure(appSlug:sessionTokenProvider:unreadProvider:environment:)    // accounts
+    static func configure(appSlug:urlProvider:unreadProvider:environment:)             // accounts, 0.1 link
+    static func setPurchaser(id:entitlements:)
+    static var tint: Color?                     // nil: the app's AccentColor / .tint above the sheet
+    static var isConfigured: Bool
+    static var appSlug: String?
+    static func unreadCount() async -> Int      // replies + launches of ideas you voted for; never throws
+    @MainActor static func present(_ destination: SupportDestination)
+    @MainActor static func registerQuickActions(_ actions: [SupportQuickAction] = .allCases)
+    @MainActor static func handle(shortcutItem: UIApplicationShortcutItem) -> Bool
 }
 
-extension View {
-    func supportSheet(isPresented: Binding<Bool>, onDismiss: (() -> Void)? = nil) -> some View
-}
-struct SupportButton<Label: View>: View { init(@ViewBuilder label: () -> Label) }
-struct SupportRow: View { init(systemImage: String = "questionmark.bubble") }
-struct SupportView: View { init() }            // the screen itself, if you present it yourself
-struct SupportEnvironment { static let production; init(apiBaseURL: URL, webHost: String) }
-enum SupportError: Error { notConfigured, invalidResponse, http(status:), untrustedURL, transport(URLError.Code) }
+enum SupportDestination { hub, problem, idea, question, ideas, thread(Int) }
+enum SupportQuickAction { sendFeedback, suggestFeature }
+struct SupportUnread { total, replies, launches }
+
+View.supportSheet(isPresented:onDismiss:)           // the hub
+View.supportSheet(item: Binding<SupportDestination?>, onDismiss:)
+View.supportShakeToReport(isEnabled:)
+View.supportReplyBanner(isEnabled:)
+SupportRow(systemImage:presentation:)               // .sheet (default) or .push inside your NavigationStack
+SupportToolbarButton(systemImage:)
+SupportButton { label }                             // your own label; opens the hub
+SupportView()                                       // the hub flow, if you present it yourself
+SupportHubView()                                    // the hub content only, for your own NavigationStack
 ```
 
-### The badge
+`SupportRow` and `SupportToolbarButton` refresh the badge on appear, when support closes and when the app becomes active. Refreshes are shared and throttled to one every 5 seconds. For a custom badge, call `await SupportKit.unreadCount()`.
 
-`SupportRow` refreshes its own badge: on appear, when support closes and when the app becomes active. For a custom badge, call `await SupportKit.unreadCount()` at those same moments.
+The badge counts the team's unread replies plus ideas you voted for that shipped since you last looked. Those launches stop counting once the hub's "New in…" section or the Ideas screen has been shown.
 
-### Anonymous API contract
+## API contract
 
-- `POST https://api.soporte.fichai.com/api/v1/public/sessions` with `Authorization: Bearer spp_…` and `{device_id, locale, platform: "ios", app_version, build, os_version, device_model, purchaser_id?, entitlements?}` → `201 {"url", "expires_at"}`.
-- `GET https://api.soporte.fichai.com/api/v1/public/unread?device_id=<uuid>` → `{"unread": Int}`.
+Base: `https://api.soporte.fichai.com/api/v1`. All calls send `Authorization: Bearer sps_…` and `Accept-Language`.
 
-`entitlements` is sent as an array of strings.
+| Call | Used for |
+|------|----------|
+| `POST /public/sessions` with `Bearer spp_…` and `{device_id, client: "native", platform: "ios", locale, app_version, build, os_version, device_model, purchaser_id?, entitlements?}` | `201 {session_token, expires_at, locale, country}`. If the server answers with `{url}` instead (0.1), the package exchanges it through `POST /sessions/exchange` |
+| `GET /me`, `GET /me/unread` → `{unread, tickets, launches}` | email prefill; badge |
+| `GET /tickets?status=open\|closed`, `GET /tickets/:n` | hub, thread (only public messages are shown) |
+| `POST /tickets {type: bug\|feature\|support, title, description, attachment_ids, contact_email?}` | composer. The title is the first line of the message. Ideas are sent as `feature` tickets |
+| `POST /tickets/:n/comments {content, attachment_ids}`, `/read`, `/close`, `/reopen`, `/csat {score: 3}` | thread. "Yes, thanks" closes the ticket and then rates it 3 (the API scale is 1–3) |
+| `POST /attachments {filename, mimetype, size, ticket_number?}`, then `PUT upload_url` with `upload_headers` | photos, as JPEG with the long side at most 2048 px |
+| `GET /tickets/:n/attachments/:id?format=json` → `{url}` | thumbnails and full screen |
+| `GET /roadmap`, `GET /roadmap/similar?q=&limit=5`, `POST`/`DELETE /roadmap/:id/vote`, `POST /roadmap/seen` | ideas, similar ideas while typing (after a 300 ms pause, from 3 characters), votes, launches seen |
 
-## Behavior worth knowing
-
-- The widget runs in a non-persistent web view: nothing is left on the device after closing, and each opening starts with a new session.
-- The user agent ends with `SupportKit/<version> (<appSlug>)`.
-- Pull to refresh reloads the current page (it is ignored while the single-use `/sso` page is still showing).
-- Retrying after an error asks for a new link.
-- Plain `http` is only accepted for `localhost` environments (staging and tests).
+On an older server, `/me/unread` falls back to adding up the tickets' `unread_count`. `/roadmap/similar` falls back to matching against the ideas list on the device, and `/roadmap/seen` is skipped. If the session can't read ideas (403/404), the idea sections hide. A `429 rate_limited` on a vote puts the vote back.
 
 ## Try it
 
-`Example/SupportExample.xcodeproj` is a host app (generated from `Example/project.yml` with XcodeGen). No key is in the repo: set `SUPPORT_EXAMPLE_PUBLIC_KEY=spp_…` (anonymous mode) or `SUPPORT_EXAMPLE_URL=<a link you pasted>` in the scheme's environment variables; `SUPPORT_EXAMPLE_FAIL=1` shows the error state. `Sources/SupportKit/Demo/SupportPreviews.swift` has Xcode previews (loading, error, dark, row).
+`Example/SupportExample.xcodeproj` is a host app, generated from `Example/project.yml` with XcodeGen. By default it runs on an in-memory demo service, with no network and no key. Set these environment variables in the scheme:
+
+- `SUPPORT_EXAMPLE_PUBLIC_KEY=spp_…` runs anonymous mode against the real API.
+- `SUPPORT_EXAMPLE_FAIL=1` runs the demo offline.
+- `SUPPORT_EXAMPLE_OPEN=hub|problem|idea|question|ideas|<number>` opens that screen at launch.
+- `SUPPORT_EXAMPLE_BANNER=0` turns off the reply banner.
+
+`Sources/SupportKit/Demo/SupportPreviews.swift` has Xcode previews: hub, dark, offline, idea composer, thread, row and toolbar.
 
 ## Development
 
-`swift build` does not work here (the package is iOS only and uses UIKit). Use Xcode:
+`swift build` doesn't work here because the package is iOS-only and uses UIKit. Use Xcode with one simulator:
 
 ```sh
 xcodebuild -scheme SupportKit -destination 'generic/platform=iOS Simulator' build

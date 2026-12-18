@@ -4,34 +4,49 @@ Aplica el `CLAUDE.md` de la raíz del workspace (proceso, git, convenciones).
 
 ## Qué es
 
-Paquete Swift con **el** acceso al soporte central (`https://soporte.fichai.com`, repo
+Paquete Swift con **el** acceso al soporte central (API `https://api.soporte.fichai.com`, repo
 `~/ld-coding/support`) para todas las apps iOS de Lucas: las del portfolio Endurance (sin
-cuentas, clave pública por app) y las que tienen cuentas (WIP, el backend de la app pide el
-enlace). iOS 17+, swift-tools 6.0, Swift 6 estricto, **sin dependencias** (no importa
-RevenueCat ni Firebase: el `purchaserID` lo pasa la app).
+cuentas, clave pública por app) y las que tienen cuentas (WIP, el backend de la app da la sesión).
+Desde 0.2.0 es **SwiftUI nativo, sin web view**: hub tipo Ajustes, composer en sheet, hilos tipo
+Mensajes, ideas con votos. iOS 17+, swift-tools 6.0, Swift 6 estricto, **sin dependencias** (no
+importa RevenueCat ni Firebase: el `purchaserID` lo pasa la app).
 
-El contrato con el backend está en `~/ld-coding/support/docs/spec.md`. Si cambia un endpoint,
-actualizar `SupportAPIClient`/`SupportSessionRequest` y los tests en el mismo cambio.
+El contrato con el backend está en `~/ld-coding/support/docs/spec.md` y en los handlers de
+`support-api/api/controllers/reporter.go` y `roadmap.go`. Si cambia un endpoint, actualizar
+`Networking/` (DTOs tolerantes en `APIModels.swift`) y `NetworkTests` en el mismo cambio.
 
 ## API
 
-- `SupportKit.configure(appSlug:publicKey:...)` (anónimo) / `configure(appSlug:urlProvider:unreadProvider:)` (cuentas),
-  `setPurchaser(id:entitlements:)`, `unreadCount()`.
-- `.supportSheet(isPresented:)`, `SupportButton`, `SupportRow`, `SupportView`.
-- Lógica sin UI y testeable: `SupportService` (arma el link y valida el host), `SupportAPIClient`,
-  `DeviceIdentity` (+ `KeychainDeviceIDStore`), `SupportNavigationPolicy`, `SupportViewModel`.
+- Configuración: `SupportKit.configure(appSlug:publicKey:...)` (anónimo), `configure(appSlug:sessionTokenProvider:)`
+  (cuentas) y `configure(appSlug:urlProvider:)` (cuentas, link 0.1 que se canjea). Además `setPurchaser`, `tint`
+  y `unreadCount()`.
+- Pantallas: `SupportRow`, `SupportToolbarButton`, `SupportButton`, `SupportView`/`SupportHubView`,
+  `.supportSheet(isPresented:)` y `.supportSheet(item:)`.
+- Acceso rápido: `SupportKit.present(_:)`, `.supportShakeToReport()`, `.supportReplyBanner()`,
+  `registerQuickActions()` y `handle(shortcutItem:)`.
+- Capas:
+  - `Networking/`: `HTTPTransport`, `SessionAuthenticator` (sesión `sps_` en Keychain) y `SupportAPI`, detrás del
+    protocolo `SupportBackend`.
+  - `ViewModels/`: `@Observable`, con tests que usan un backend falso.
+  - `State/SupportCenter`: el badge y el banner.
+  - `Demo/DemoBackend`: backend en memoria detrás de `@_spi(Demo)`, para previews, el Example y los UI tests.
 
 ## Reglas
 
-- Soporte siempre a **pantalla completa** (`fullScreenCover`), con barra propia y X sin cápsulas glass
-  (decisión de Lucas, igual que el paywall). Nada de sheets chicas ni `toolbar`.
-- El enlace es de **un solo uso**: se pide de nuevo cada vez que se abre y en cada reintento. Nunca se cachea.
-- Un enlace que no sea `https` en `soporte.fichai.com` se rechaza (`untrustedURL`) antes de cargarse.
-- La web view es no persistente y navega solo dentro del host de soporte; lo demás sale a Safari/Mail.
+- Look de iOS: listas inset grouped, títulos grandes, SF Symbols, fuentes de sistema y el tint de la app.
+  El hub y los hilos van en sheet con detent `.large`; el composer va en sheet. Nada de web view.
+- Dentro de un `Button` en una `List`, los estilos jerárquicos (`.primary`, `.secondary`, `.tertiary`) se pintan
+  con el tint. Usar `Color.primary`, `Color.secondary` y `Color(uiColor: .tertiaryLabel)`.
+- Un endpoint nuevo tiene que andar contra un servidor viejo: 404 → fallback o se esconde la sección, sin
+  pantalla de error.
+- La sesión anónima vive en el Keychain (`ThisDeviceOnly`). Se renueva si cambia la huella del cuerpo (purchaser,
+  build, idioma) y ante un 401 se reintenta una vez.
+- Un link que no sea `https` en `soporte.fichai.com` se rechaza (`untrustedURL`) antes de canjearse.
+- No se crean tickets reales en las pruebas contra prod: solo lecturas (hub, ideas, unread).
 - Sin `accessibilityIdentifier` en un contenedor con botones adentro: pisa el de los hijos (rompió un UI test).
 - Un string nuevo va en los 18 idiomas de `Resources/Localizable.xcstrings` (en, es, es-AR, es-MX, pt-BR, de, fr,
   it, ja, ko, zh-Hans, zh-Hant, tr, id, pl, vi, nl, sv) y en `LocalizationTests`. es-AR con voseo.
-- Nunca claves reales en el repo (el Example usa variables de entorno).
+- Nunca claves reales en el repo (el Example usa el demo o variables de entorno).
 
 ## Cómo validar
 
@@ -45,7 +60,9 @@ xcodebuild test -project Example/SupportExample.xcodeproj -scheme SupportExample
   -destination 'platform=iOS Simulator,id=<udid>'
 ```
 
-`Example/SupportExample.xcodeproj` sale de `Example/project.yml` (`xcodegen generate`).
+`Example/SupportExample.xcodeproj` sale de `Example/project.yml` (`xcodegen generate`). Para ver una pantalla sin
+tocar: `SIMCTL_CHILD_SUPPORT_EXAMPLE_OPEN=hub xcrun simctl launch <udid> com.example.SupportExample` y
+`xcrun simctl io <udid> screenshot`. Un build a la vez (la Mac recalienta).
 
 ## Publicar versiones
 
