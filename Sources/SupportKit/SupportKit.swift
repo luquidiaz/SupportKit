@@ -12,7 +12,7 @@ import SwiftUI
 /// - **Accounts** (apps with a backend): `configure(appSlug:sessionTokenProvider:)`, or the 0.1
 ///   `configure(appSlug:urlProvider:)`, whose single-use link is exchanged for a session.
 public enum SupportKit {
-    public static let version = "0.3.1"
+    public static let version = "0.3.2"
 
     struct State: Sendable {
         var appSlug: String

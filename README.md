@@ -17,7 +17,7 @@ Help & Feedback for every iOS app, built natively in SwiftUI. It talks to the ce
 
 ## Install
 
-In Xcode, go to File → Add Package Dependencies, enter `https://github.com/luquidiaz/SupportKit` and choose the rule "Exact Version" (`0.3.1`). Add the `SupportKit` product to the app target.
+In Xcode, go to File → Add Package Dependencies, enter `https://github.com/luquidiaz/SupportKit` and choose the rule "Exact Version" (`0.3.2`). Add the `SupportKit` product to the app target.
 
 ## Integration: apps without accounts (Endurance)
 

@@ -222,12 +222,15 @@ actor FakeBackend: SupportBackend {
     }
 
     var deviceError: SupportError?
+    var deviceGate: Gate?
     private(set) var registered: [PushDevice] = []
     private(set) var unregistered: [String] = []
     func set(deviceError: SupportError?) { self.deviceError = deviceError }
+    func set(deviceGate: Gate?) { self.deviceGate = deviceGate }
 
     func registerDevice(_ device: PushDevice) async throws {
         try check("device")
+        if let deviceGate { await deviceGate.pass() }
         if let deviceError { throw deviceError }
         registered.append(device)
     }
@@ -244,6 +247,34 @@ extension TicketSummary {
         TicketSummary(number: number, title: "Ticket \(number)", type: "bug", status: status, stage: stage, unread: unread,
                       lastActivityAt: at, lastMessagePreview: "Reply \(number)", lastMessageAuthorName: author,
                       lastMessageFromReporter: fromReporter, roadmapItem: nil)
+    }
+}
+
+/// Holds callers until the test opens it, so a request stays in flight for as long as the test needs.
+actor Gate {
+    private var isOpen = false
+    private var arrivals = 0
+    private var held: [CheckedContinuation<Void, Never>] = []
+    private var watchers: [(count: Int, continuation: CheckedContinuation<Void, Never>)] = []
+
+    func pass() async {
+        arrivals += 1
+        let ready = watchers.filter { $0.count <= arrivals }
+        watchers.removeAll { $0.count <= arrivals }
+        ready.forEach { $0.continuation.resume() }
+        guard !isOpen else { return }
+        await withCheckedContinuation { held.append($0) }
+    }
+
+    func arrived(_ count: Int) async {
+        guard arrivals < count else { return }
+        await withCheckedContinuation { watchers.append((count, $0)) }
+    }
+
+    func open() {
+        isOpen = true
+        held.forEach { $0.resume() }
+        held = []
     }
 }
 

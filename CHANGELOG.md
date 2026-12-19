@@ -2,6 +2,14 @@
 
 All notable changes to this package. Apps pin an exact version; see the README.
 
+## 0.3.2 (2026-12-18)
+
+Fixes a freeze in push registration. Every app on 0.3.0 or 0.3.1 that calls `enablePushNotifications()` should update. No API change; apps update without touching code.
+
+### Fixed
+- The app could freeze (main thread at 100% CPU, forever) when two push registrations overlapped. That happens when the APNs token arrives while `POST /me/devices` is still in flight, for example when someone who already allowed notifications sends their first ticket or votes, or at launch after an update while the hub opens. The second registration now waits for the first and then sends only what changed.
+- Tests: the push center no longer reads the global app slug, so the Push suite doesn't fail at random when it runs in parallel with the entry point tests. New tests cover overlapping registrations and a change of app slug.
+
 ## 0.3.1 (2026-12-18)
 
 The package no longer asks "Is <App> helping you?" before the review prompt: that filters reviews by sentiment (App Review guideline 5.6.1). No API change; apps update without touching code.

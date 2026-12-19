@@ -176,6 +176,7 @@ final class SupportPushCenter {
     private let defaults: UserDefaults
     private let authorization: any PushAuthorizing
     private let backendProvider: @MainActor () -> (any SupportBackend)?
+    private let appSlugProvider: @MainActor () -> String?
     private let deviceInfo: @MainActor (String) -> PushDevice
     private let now: () -> Date
     private let promptDelay: Duration
@@ -197,6 +198,7 @@ final class SupportPushCenter {
         defaults: UserDefaults = .standard,
         authorization: any PushAuthorizing = SystemPushAuthorization(),
         backend: @escaping @MainActor () -> (any SupportBackend)? = { SupportKit.backend },
+        appSlug: @escaping @MainActor () -> String? = { SupportKit.appSlug },
         device: @escaping @MainActor (String) -> PushDevice = SupportPushCenter.systemDevice,
         now: @escaping () -> Date = { Date() },
         promptDelay: Duration = .milliseconds(700)
@@ -204,6 +206,7 @@ final class SupportPushCenter {
         self.defaults = defaults
         self.authorization = authorization
         self.backendProvider = backend
+        self.appSlugProvider = appSlug
         self.deviceInfo = device
         self.now = now
         self.promptDelay = promptDelay
@@ -270,13 +273,17 @@ final class SupportPushCenter {
         return Task { await sync() }
     }
 
-    /// One registration at a time: a second caller waits and then finds it done.
+    /// One registration at a time: each caller queues behind the one before and then finds it done,
+    /// or registers what changed meanwhile (a new token).
     func sync() async {
-        while let running = syncing { await running.value }
-        let task = Task { await performSync() }
+        let previous = syncing
+        let task = Task {
+            await previous?.value
+            await performSync()
+        }
         syncing = task
         await task.value
-        syncing = nil
+        if syncing == task { syncing = nil }
     }
 
     /// Registers the token with support unless the same device was registered in the last 30 days.
@@ -285,7 +292,7 @@ final class SupportPushCenter {
         guard isEngaged, let token, let backend = backendProvider() else { return }
         let device = deviceInfo(token)
         guard !device.topic.isEmpty else { return }
-        let fingerprint = "\(SupportKit.appSlug ?? "")|\(device.fingerprint)"
+        let fingerprint = "\(appSlugProvider() ?? "")|\(device.fingerprint)"
         if defaults.string(forKey: Key.rejected) == fingerprint { return }
         if defaults.string(forKey: Key.registered) == fingerprint,
            let at = defaults.object(forKey: Key.registeredAt) as? Date,

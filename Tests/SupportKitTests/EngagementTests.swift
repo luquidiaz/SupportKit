@@ -40,8 +40,9 @@ final class FakeAuthorization: PushAuthorizing, @unchecked Sendable {
 @MainActor
 struct PushTests {
     private func center(_ auth: FakeAuthorization, backend: FakeBackend, defaults: UserDefaults,
-                        locale: String = "en", now: @escaping () -> Date = { Date() }) -> SupportPushCenter {
-        SupportPushCenter(defaults: defaults, authorization: auth, backend: { backend },
+                        locale: String = "en", appSlug: String = "fasting-timer",
+                        now: @escaping () -> Date = { Date() }) -> SupportPushCenter {
+        SupportPushCenter(defaults: defaults, authorization: auth, backend: { backend }, appSlug: { appSlug },
                           device: { PushDevice(token: $0, topic: "Endurace.FastingTimer", environment: .production,
                                                locale: locale, appVersion: "5.5") },
                           now: now, promptDelay: .zero)
@@ -146,6 +147,46 @@ struct PushTests {
         await push.received(token: Data([0x0B])).value
         await push.sync()
         #expect(await backend.calls.filter { $0 == "device" }.count == 1)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func overlappingRegistrationsQueueInsteadOfSpinning() async {
+        let backend = FakeBackend()
+        let gate = Gate()
+        await backend.set(deviceGate: gate)
+        let push = center(FakeAuthorization(.authorized), backend: backend, defaults: defaults())
+        push.enable(installDelegate: false)
+        await push.engaged(prompt: false)
+
+        let first = push.received(token: Data([0x01]))
+        await gate.arrived(1)
+        let second = push.received(token: Data([0x02]))
+        let third = Task { await push.sync() }
+        await gate.open()
+        await first.value
+        await second.value
+        await third.value
+
+        #expect(await backend.registered.map(\.token) == ["01", "02"])
+        #expect(await backend.unregistered == ["01"])
+        #expect(await backend.calls.filter { $0 == "device" }.count == 2)
+
+        await push.sync()
+        #expect(await backend.calls.filter { $0 == "device" }.count == 2)
+    }
+
+    @Test func anotherAppSlugRegistersAgain() async {
+        let backend = FakeBackend()
+        let store = defaults()
+        let fasting = center(FakeAuthorization(.authorized), backend: backend, defaults: store)
+        fasting.enable(installDelegate: false)
+        await fasting.engaged(prompt: false)
+        await fasting.received(token: Data([0x0C])).value
+        await fasting.sync()
+        #expect(await backend.registered.count == 1)
+
+        await center(FakeAuthorization(.authorized), backend: backend, defaults: store, appSlug: "water").sync()
+        #expect(await backend.registered.count == 2)
     }
 
     @Test func payloadsFollowTheServerContract() {
