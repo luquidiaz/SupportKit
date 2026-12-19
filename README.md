@@ -17,7 +17,7 @@ Help & Feedback for every iOS app, built natively in SwiftUI. It talks to the ce
 
 ## Install
 
-In Xcode, go to File → Add Package Dependencies, enter `https://github.com/luquidiaz/SupportKit` and choose the rule "Exact Version" (`0.3.0`). Add the `SupportKit` product to the app target.
+In Xcode, go to File → Add Package Dependencies, enter `https://github.com/luquidiaz/SupportKit` and choose the rule "Exact Version" (`0.3.1`). Add the `SupportKit` product to the app target.
 
 ## Integration: apps without accounts (Endurance)
 
@@ -177,23 +177,20 @@ RootView()
 
 When the app opens or comes back, and support says ideas the person voted for have shipped since they last looked (`/me/unread` `launches`), the package shows them once in a sheet: "Fasting Timer 5.6 includes an idea you voted for", with each idea, its votes and its version. It only shows ideas whose `launched_version` is this version or earlier, so nobody reads about something they don't have yet. It never covers another sheet, a paywall or a support screen, and it checks at most every 10 minutes. Closing it marks the ideas as seen on this device. When every pending launch was shown, it also tells the server (`POST /roadmap/seen`), which clears them from the badge.
 
-## "Is <App> helping you?" (0.3)
+## Review prompt and feedback card (0.3, reworked in 0.3.1)
 
 ```swift
 // Each time the person gets value: a fast completed, a workout logged, a PDF exported.
 SupportKit.recordSuccessMoment()
 
-// On the screen of that moment (the "fast complete" screen). It only takes space when it's due.
+// Optional, on the screen of that moment. It only takes space when it's due.
 SupportHelpfulCard()
 ```
 
-The card shows after 3 moments, once per app version, at most every 90 days, and never in the first session after install. Change that with `SupportKit.helpfulPromptRules = SupportHelpfulPromptRules(minimumMoments:cooldownDays:skipsFirstSession:)`. The card counts as shown when it appears.
-
-- **Yes, a lot**: says thanks and calls StoreKit's `requestReview`. iOS decides whether the rating prompt appears.
-- **Not really**: "Tell us more" with chips (Missing a feature, Something's broken, Too expensive, Hard to use, Other) and a text field. It sends a ticket of the matching type (`feature`, `bug` or `support`) with `context: {source: "helpful_prompt", reason}`.
-- **Ask me later**: hides the card.
-
-The card asks whether the app is helping. It never mentions ratings, reviews or stars (App Review guideline 5.6.1), and a test checks that in all 18 languages. Don't put it inside the onboarding or next to a paywall. If the app already asks for ratings by itself, remove that automatic request: the card replaces it. A manual "Rate the app" row in Settings can stay.
+- **Review prompt**: `recordSuccessMoment()` asks Apple for the App Store review prompt (`AppStore.requestReview`, `SKStoreReviewController` before iOS 18) when the rules are met: 3 moments, once per app version, at most every 90 days, never in the first session after install. The package asks directly, one second after the moment, with no question of its own first (App Review guideline 5.6.1). iOS decides whether the prompt appears. The app doesn't change any call.
+- **Card**: "Tell us what you think", with "Share feedback" and "Not now". The tap opens "Tell us more" with chips (Missing a feature, Something's broken, Too expensive, Hard to use, Other) and a text field. It sends a ticket of the matching type (`feature`, `bug` or `support`) with `context: {source: "helpful_prompt", reason}`. "Not now" hides it. The card has no rating button and no route to the review prompt, and a test checks that its strings never mention ratings, reviews or stars in all 18 languages.
+- Both follow `SupportKit.helpfulPromptRules = SupportHelpfulPromptRules(minimumMoments:cooldownDays:skipsFirstSession:)`, each with its own counters: the review prompt counts from the moment, the card counts as shown when it appears.
+- Don't put the card inside the onboarding or next to a paywall. If the app already asks for ratings by itself, remove that automatic request: `recordSuccessMoment()` replaces it. A manual "Rate the app" row in Settings can stay.
 
 ## Analytics events (0.3)
 
@@ -201,7 +198,7 @@ The card asks whether the app is helping. It never mentions ratings, reviews or 
 SupportKit.onEvent = { event in Analytics.log(event.name, event.parameters) }
 ```
 
-`support_push_permission{granted}`, `support_push_opened{kind}`, `support_whats_new_shown{count}`, `support_helpful_shown`, `support_helpful_answered{answer: yes|no|later}`, `support_review_requested` and `support_helpful_feedback_sent{reason}`.
+`support_push_permission{granted}`, `support_push_opened{kind}`, `support_whats_new_shown{count}`, `support_helpful_shown` (the card appeared), `support_helpful_answered{answer: feedback|later}`, `support_review_requested` (the package asked Apple for the review prompt, from `recordSuccessMoment()`) and `support_helpful_feedback_sent{reason}`. Since 0.3.1 `answer` is never `yes` or `no`.
 
 ## API
 

@@ -143,16 +143,16 @@ enum L10n {
 
     // MARK: Is it helping?
 
-    static func helpfulTitle(_ app: String) -> String { format("helpful.title", "Is %@ helping you?", app) }
-    static var helpfulSubtitle: String { text("helpful.subtitle", "One tap. It helps us make it better.") }
-    static var helpfulYes: String { text("helpful.yes", "Yes, a lot") }
-    static var helpfulNo: String { text("helpful.no", "Not really") }
-    static var helpfulLater: String { text("helpful.later", "Ask me later") }
-    static var helpfulThanks: String { text("helpful.thanks", "Thanks! That means a lot.") }
+    static var feedbackCardTitle: String { text("feedbackCard.title", "Tell us what you think") }
+    static var feedbackCardSubtitle: String {
+        text("feedbackCard.subtitle", "Missing something? Something bothering you? A person reads every message.")
+    }
+    static var feedbackCardAction: String { text("feedbackCard.action", "Share feedback") }
+    static var feedbackCardDismiss: String { text("feedbackCard.dismiss", "Not now") }
     static var helpfulSent: String { text("helpful.sent", "Thanks for telling us. A person will read it.") }
 
     static var feedbackTitle: String { text("feedback.title", "Tell us more") }
-    static var feedbackHeading: String { text("feedback.heading", "Sorry it’s not there yet") }
+    static var feedbackHeading: String { text("feedback.heading", "What’s on your mind?") }
     static func feedbackSubtitle(_ app: String) -> String {
         format("feedback.subtitle", "What would make %@ better for you? A person reads every message.", app)
     }

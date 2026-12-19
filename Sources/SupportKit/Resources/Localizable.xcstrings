@@ -2744,109 +2744,109 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sorry it’s not there yet"
+            "value" : "What’s on your mind?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo sentimos, aún no es lo que buscas"
+            "value" : "¿Qué tienes en mente?"
           }
         },
         "es-AR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perdón, todavía no es lo que buscás"
+            "value" : "¿Qué tenés en mente?"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perdón, aún no es lo que buscas"
+            "value" : "¿Qué tienes en mente?"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desculpe, ainda não chegamos lá"
+            "value" : "O que você tem em mente?"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schade, dass es noch nicht passt"
+            "value" : "Was beschäftigt dich?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Désolés, ce n’est pas encore ça"
+            "value" : "Qu’avez-vous en tête ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ci dispiace, non ci siamo ancora"
+            "value" : "Cosa ti passa per la testa?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まだご期待に添えず、すみません"
+            "value" : "何でもお聞かせください"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "아직 부족해서 죄송해요"
+            "value" : "어떤 생각이 있으신가요?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "抱歉，还没做到让你满意"
+            "value" : "你有什么想法？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "抱歉，還沒做到讓你滿意"
+            "value" : "你有什麼想法？"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Üzgünüz, henüz istediğin gibi değil"
+            "value" : "Aklında ne var?"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maaf, belum sesuai harapanmu"
+            "value" : "Apa yang ada di pikiranmu?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przykro nam, że to jeszcze nie to"
+            "value" : "Co masz na myśli?"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Xin lỗi vì ứng dụng chưa được như mong muốn"
+            "value" : "Bạn đang nghĩ gì?"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sorry, het is er nog niet"
+            "value" : "Waar denk je aan?"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Förlåt, vi är inte där än"
+            "value" : "Vad funderar du på?"
           }
         }
       }
@@ -3421,62 +3421,176 @@
         }
       }
     },
-    "helpful.later" : {
-      "comment" : "Card: dismiss without answering",
+    "feedbackCard.action" : {
+      "comment" : "Card button; opens the feedback form",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ask me later"
+            "value" : "Share feedback"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pregúntame más tarde"
+            "value" : "Dar mi opinión"
           }
         },
         "es-AR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preguntame más tarde"
+            "value" : "Dar mi opinión"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pregúntame más tarde"
+            "value" : "Dar mi opinión"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pergunte depois"
+            "value" : "Dar minha opinião"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Später fragen"
+            "value" : "Feedback geben"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plus tard"
+            "value" : "Donner mon avis"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiedimelo più tardi"
+            "value" : "Scrivici"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "あとで"
+            "value" : "意見を送る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "의견 보내기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送反馈"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傳送意見"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görüş bildir"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirim masukan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podziel się opinią"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gửi ý kiến"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback geven"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ge feedback"
+          }
+        }
+      }
+    },
+    "feedbackCard.dismiss" : {
+      "comment" : "Card dismiss button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no"
+          }
+        },
+        "es-AR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora não"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht jetzt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas maintenant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今はしない"
           }
         },
         "ko" : {
@@ -3500,7 +3614,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sonra sor"
+            "value" : "Şimdi değil"
           }
         },
         "id" : {
@@ -3512,7 +3626,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapytaj później"
+            "value" : "Nie teraz"
           }
         },
         "vi" : {
@@ -3524,127 +3638,241 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Later vragen"
+            "value" : "Niet nu"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fråga senare"
+            "value" : "Inte nu"
           }
         }
       }
     },
-    "helpful.no" : {
-      "comment" : "Card answer: no",
+    "feedbackCard.subtitle" : {
+      "comment" : "Card subtitle",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not really"
+            "value" : "Missing something? Something bothering you? A person reads every message."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No mucho"
+            "value" : "¿Te falta algo? ¿Algo te molesta? Una persona lee cada mensaje."
           }
         },
         "es-AR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No mucho"
+            "value" : "¿Te falta algo? ¿Algo te molesta? Una persona lee cada mensaje."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No mucho"
+            "value" : "¿Te falta algo? ¿Algo te molesta? Una persona lee cada mensaje."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não muito"
+            "value" : "Sente falta de algo? Algo te incomoda? Uma pessoa lê cada mensagem."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nicht wirklich"
+            "value" : "Fehlt dir etwas? Stört dich etwas? Ein Mensch liest jede Nachricht."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas vraiment"
+            "value" : "Il vous manque quelque chose ? Quelque chose vous gêne ? Une personne lit chaque message."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non molto"
+            "value" : "Ti manca qualcosa? Qualcosa ti dà fastidio? Una persona legge ogni messaggio."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "あまり"
+            "value" : "足りない点や気になる点はありますか？メッセージはすべて人が読みます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "별로요"
+            "value" : "부족한 점이나 불편한 점이 있나요? 모든 메시지는 사람이 직접 읽습니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不太有"
+            "value" : "缺少什么功能？有什么不方便的地方？每条消息都有真人阅读。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不太有"
+            "value" : "缺少什麼功能？有什麼不方便的地方？每則訊息都有真人閱讀。"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pek değil"
+            "value" : "Eksik bir şey mi var? Seni rahatsız eden bir şey mi var? Her mesajı bir insan okur."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kurang"
+            "value" : "Ada yang kurang? Ada yang mengganggu? Setiap pesan dibaca oleh seorang manusia."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie bardzo"
+            "value" : "Czegoś brakuje? Coś ci przeszkadza? Każdą wiadomość czyta człowiek."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Không hẳn"
+            "value" : "Bạn còn thiếu gì? Có điều gì làm bạn khó chịu? Mỗi tin nhắn đều do một người đọc."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niet echt"
+            "value" : "Mis je iets? Stoort iets je? Elk bericht wordt door een mens gelezen."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inte direkt"
+            "value" : "Saknar du något? Är det något som stör dig? En människa läser varje meddelande."
+          }
+        }
+      }
+    },
+    "feedbackCard.title" : {
+      "comment" : "Card title. Optional feedback; never mention ratings, reviews or stars",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tell us what you think"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuéntanos qué te parece"
+          }
+        },
+        "es-AR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contanos qué te parece"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuéntanos qué te parece"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conte o que você acha"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sag uns, was du denkst"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dites-nous ce que vous en pensez"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dicci cosa ne pensi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ご意見をお聞かせください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "의견을 들려주세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "告诉我们你的想法"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "告訴我們你的想法"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne düşündüğünü bize söyle"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ceritakan pendapatmu"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napisz, co o tym myślisz"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy cho chúng tôi biết suy nghĩ của bạn"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vertel ons wat je ervan vindt"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berätta vad du tycker"
           }
         }
       }
@@ -3759,462 +3987,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tack för att du berättar. En människa läser det."
-          }
-        }
-      }
-    },
-    "helpful.subtitle" : {
-      "comment" : "Under the card title",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One tap. It helps us make it better."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un toque. Nos ayuda a mejorar."
-          }
-        },
-        "es-AR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un toque. Nos ayuda a mejorar."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un toque. Nos ayuda a mejorar."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um toque. Isso nos ajuda a melhorar."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein Tipp genügt. So können wir es besser machen."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un seul geste. Ça nous aide à l’améliorer."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Basta un tocco. Ci aiuta a migliorare."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ワンタップで回答できます。改善に役立てます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "한 번만 탭해 주세요. 더 좋게 만드는 데 도움이 돼요."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "轻点一下就好，这能帮我们做得更好。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "點一下就好，這能幫我們做得更好。"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tek dokunuş. Daha iyi yapmamıza yardım eder."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cukup satu ketukan. Ini membantu kami jadi lebih baik."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jedno stuknięcie. Pomoże nam to ulepszyć aplikację."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chỉ một chạm. Điều đó giúp chúng tôi làm tốt hơn."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eén tik. Zo kunnen we het beter maken."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ett tryck. Det hjälper oss att göra den bättre."
-          }
-        }
-      }
-    },
-    "helpful.thanks" : {
-      "comment" : "Card after yes",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thanks! That means a lot."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¡Gracias! Significa mucho para nosotros."
-          }
-        },
-        "es-AR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¡Gracias! Significa mucho para nosotros."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¡Gracias! Significa mucho para nosotros."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Obrigado! Isso significa muito."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Danke! Das bedeutet uns viel."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Merci ! Ça compte beaucoup pour nous."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grazie! Significa molto per noi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ありがとうございます！とても励みになります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "감사합니다! 큰 힘이 돼요."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "谢谢！这对我们意义重大。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "謝謝！這對我們意義重大。"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teşekkürler! Bu bizim için çok değerli."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terima kasih! Ini sangat berarti."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dziękujemy! To dla nas wiele znaczy."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cảm ơn bạn! Điều đó rất có ý nghĩa."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bedankt! Dat betekent veel voor ons."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tack! Det betyder mycket."
-          }
-        }
-      }
-    },
-    "helpful.title" : {
-      "comment" : "Card after a success moment; the argument is the app name. Never mention ratings or stars",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Is %@ helping you?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Te está sirviendo %@?"
-          }
-        },
-        "es-AR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Te está sirviendo %@?"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Te está ayudando %@?"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O %@ está te ajudando?"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hilft dir %@?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Est-ce que %@ t’aide ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ti sta aiutando?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@は役に立っていますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, 도움이 되고 있나요?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 对你有帮助吗？"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 對你有幫助嗎？"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ işine yarıyor mu?"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apakah %@ membantumu?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Czy %@ Ci pomaga?"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ có giúp ích cho bạn không?"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Helpt %@ je?"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hjälper %@ dig?"
-          }
-        }
-      }
-    },
-    "helpful.yes" : {
-      "comment" : "Card answer: yes",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yes, a lot"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sí, mucho"
-          }
-        },
-        "es-AR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sí, mucho"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sí, mucho"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sim, muito"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ja, sehr"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oui, beaucoup"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sì, molto"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "はい、とても"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "네, 많이요"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "是的，很有帮助"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "是的，很有幫助"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Evet, çok"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ya, sangat"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tak, bardzo"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Có, rất nhiều"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ja, heel erg"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ja, mycket"
           }
         }
       }

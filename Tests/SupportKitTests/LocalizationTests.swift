@@ -29,9 +29,8 @@ struct LocalizationTests {
         "thread.csat.yes", "thread.image", "thread.placeholder", "thread.team",
         "thread.today", "thread.yesterday", "unread.count",
         "feedback.heading", "feedback.note", "feedback.note.push", "feedback.placeholder",
-        "feedback.subtitle", "feedback.title", "helpful.later", "helpful.no",
-        "helpful.sent", "helpful.subtitle", "helpful.thanks", "helpful.title",
-        "helpful.yes", "reason.broken", "reason.hardToUse", "reason.missingFeature",
+        "feedback.subtitle", "feedback.title", "feedbackCard.action", "feedbackCard.dismiss",
+        "feedbackCard.subtitle", "feedbackCard.title", "helpful.sent", "reason.broken", "reason.hardToUse", "reason.missingFeature",
         "reason.other", "reason.price", "whatsnew.done", "whatsnew.learnMore",
         "whatsnew.subtitle.one", "whatsnew.subtitle.other", "whatsnew.title", "whatsnew.voters"
     ]
@@ -56,10 +55,10 @@ struct LocalizationTests {
         #expect(bundle.localizedString(forKey: "support.error.message", value: nil, table: nil).contains("Revisá"))
         #expect(bundle.localizedString(forKey: "composer.footer.idea", value: nil, table: nil).contains("tocá"))
         #expect(bundle.localizedString(forKey: "feedback.title", value: nil, table: nil) == "Contanos más")
-        #expect(bundle.localizedString(forKey: "helpful.later", value: nil, table: nil).hasPrefix("Preguntame"))
+        #expect(bundle.localizedString(forKey: "feedbackCard.title", value: nil, table: nil) == "Contanos qué te parece")
     }
 
-    /// App Review 5.6.1: the card asks whether the app helps; it never mentions ratings, reviews or stars.
+    /// App Review 5.6.1: the card is only feedback; it never mentions ratings, reviews or stars.
     @Test(arguments: languages)
     func theHelpfulCardNeverTalksAboutRatings(language: String) throws {
         let path = try #require(
@@ -70,7 +69,8 @@ struct LocalizationTests {
         let banned = ["rate", "rating", "review", "star", "reseña", "calific", "estrella", "avalia", "bewert", "note", "étoile",
                       "recensi", "valuta", "stell", "評価", "レビュー", "별점", "리뷰", "评分", "評分", "星", "puan", "ulasan", "ocen",
                       "gwiazd", "đánh giá", "beoordel", "recension", "betyg"]
-        for key in ["helpful.title", "helpful.subtitle", "helpful.yes", "helpful.no", "helpful.later", "helpful.thanks"] {
+        for key in ["feedbackCard.title", "feedbackCard.subtitle", "feedbackCard.action", "feedbackCard.dismiss",
+                    "feedback.heading", "helpful.sent"] {
             let value = bundle.localizedString(forKey: key, value: nil, table: nil).lowercased()
             for word in banned { #expect(!value.contains(word), "\(language) \(key): \(value)") }
         }

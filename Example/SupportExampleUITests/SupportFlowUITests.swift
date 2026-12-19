@@ -104,15 +104,27 @@ final class SupportFlowUITests: XCTestCase {
         XCTAssertTrue(element(app, "support.row").waitForExistence(timeout: 5))
     }
 
-    func testNotReallySendsTheFeedbackAsATicket() {
+    func testTheFeedbackCardSendsTheFeedbackAsATicket() {
         let app = launch()
         _ = waitFor(app, "support.row")
-        let no = element(app, "support.helpful.no")
-        for _ in 0..<4 where !no.isHittable { app.swipeUp() }
-        XCTAssertTrue(no.waitForExistence(timeout: 5), "support.helpful.no never showed up")
-        no.tap()
+        let feedback = element(app, "support.helpful.feedback")
+        for _ in 0..<4 where !feedback.isHittable { app.swipeUp() }
+        XCTAssertTrue(feedback.waitForExistence(timeout: 5), "support.helpful.feedback never showed up")
+        XCTAssertFalse(element(app, "support.helpful.yes").exists, "the card must not have a rating path")
+        feedback.tap()
         waitFor(app, "support.feedback.reason.too_expensive").tap()
         waitFor(app, "support.feedback.send").tap()
         _ = waitFor(app, "support.helpful.thanks")
+    }
+
+    func testTheFeedbackCardCanBeDismissed() {
+        let app = launch()
+        _ = waitFor(app, "support.row")
+        let later = element(app, "support.helpful.later")
+        for _ in 0..<4 where !later.isHittable { app.swipeUp() }
+        XCTAssertTrue(later.waitForExistence(timeout: 5), "support.helpful.later never showed up")
+        later.tap()
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element(app, "support.helpful.feedback"))
+        XCTAssertEqual(XCTWaiter().wait(for: [gone], timeout: 5), .completed)
     }
 }

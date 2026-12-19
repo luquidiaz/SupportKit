@@ -2,12 +2,14 @@ import Foundation
 import os
 import StoreKit
 import SwiftUI
+import UIKit
 
-/// When `SupportHelpfulCard` asks "Is <App> helping you?".
+/// When the system review prompt is requested after a success moment, and when `SupportHelpfulCard`
+/// (the optional "Tell us what you think" card) shows. Both use the same rules.
 public struct SupportHelpfulPromptRules: Equatable, Sendable {
-    /// Success moments (`SupportKit.recordSuccessMoment()`) needed since the card last showed.
+    /// Success moments (`SupportKit.recordSuccessMoment()`) needed since the last time.
     public var minimumMoments: Int
-    /// Days between two cards. The card also shows at most once per app version.
+    /// Days between two times. It also happens at most once per app version.
     public var cooldownDays: Int
     /// Never during the first session after install.
     public var skipsFirstSession: Bool
@@ -25,55 +27,91 @@ extension SupportKit {
     private static let helpfulRules = OSAllocatedUnfairLock(initialState: SupportHelpfulPromptRules.default)
 
     /// Tell the package the person just got value from the app: a fast completed, a workout logged,
-    /// a document exported. After a few of these `SupportHelpfulCard` asks whether the app is helping.
+    /// a document exported. When the rules are met (3 moments, once per version, every 90 days at most,
+    /// never in the first session) the package asks Apple for the App Store review prompt directly,
+    /// with no question of its own first. iOS decides whether it shows.
     public static func recordSuccessMoment() {
-        HelpfulPromptStore().recordMoment()
+        let store = HelpfulPromptStore()
+        store.recordMoment()
+        guard isConfigured else { return }
+        let review = HelpfulPromptStore(track: .review)
+        review.recordMoment()
+        guard review.takeRequest(rules: helpfulPromptRules, version: context.version) else { return }
+        Task { @MainActor in
+            await ReviewRequester.request()
+            emit(.reviewRequested)
+        }
     }
 
-    /// When the card shows. Defaults: after 3 moments, once per version, at most every 90 days,
-    /// never in the first session.
+    /// When the review prompt is requested and the feedback card shows. Defaults: after 3 moments,
+    /// once per version, at most every 90 days, never in the first session.
     public static var helpfulPromptRules: SupportHelpfulPromptRules {
         get { helpfulRules.withLock { $0 } }
         set { helpfulRules.withLock { $0 = newValue } }
     }
 }
 
-/// Moments, the last card and the first session, in `UserDefaults`.
+/// Asks Apple for the App Store review prompt, with the system API and nothing in between.
+@MainActor
+enum ReviewRequester {
+    static func request() async {
+        try? await Task.sleep(for: .seconds(1))
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) else { return }
+        if #available(iOS 18.0, *) {
+            AppStore.requestReview(in: scene)
+        } else {
+            SKStoreReviewController.requestReview(in: scene)
+        }
+    }
+}
+
+/// Moments, the last time and the first session, in `UserDefaults`. The review request and the
+/// feedback card each keep their own counters.
 struct HelpfulPromptStore {
+    enum Track: String {
+        case card = "helpful"
+        case review = "review"
+    }
+
     var defaults: UserDefaults = .standard
+    var track: Track = .card
     /// One per process: the session the install was first seen in.
     static let currentSession = UUID().uuidString
 
-    private enum Key {
-        static let moments = "SupportKit.helpful.moments"
-        static let shownAt = "SupportKit.helpful.shownAt"
-        static let shownVersion = "SupportKit.helpful.shownVersion"
-        static let firstSession = "SupportKit.helpful.firstSession"
+    private var momentsKey: String { "SupportKit.\(track.rawValue).moments" }
+    private var shownAtKey: String { "SupportKit.\(track.rawValue).shownAt" }
+    private var shownVersionKey: String { "SupportKit.\(track.rawValue).shownVersion" }
+    private static let firstSessionKey = "SupportKit.helpful.firstSession"
+
+    init(defaults: UserDefaults = .standard, track: Track = .card) {
+        self.defaults = defaults
+        self.track = track
     }
 
-    var moments: Int { defaults.integer(forKey: Key.moments) }
-    var shownAt: Date? { defaults.object(forKey: Key.shownAt) as? Date }
-    var shownVersion: String? { defaults.string(forKey: Key.shownVersion) }
+    var moments: Int { defaults.integer(forKey: momentsKey) }
+    var shownAt: Date? { defaults.object(forKey: shownAtKey) as? Date }
+    var shownVersion: String? { defaults.string(forKey: shownVersionKey) }
 
     /// Remembers the session the package first ran in (call at configure).
     func noteSession(_ session: String = currentSession) {
-        if defaults.string(forKey: Key.firstSession) == nil { defaults.set(session, forKey: Key.firstSession) }
+        if defaults.string(forKey: Self.firstSessionKey) == nil { defaults.set(session, forKey: Self.firstSessionKey) }
     }
 
     func isFirstSession(_ session: String = currentSession) -> Bool {
         noteSession(session)
-        return defaults.string(forKey: Key.firstSession) == session
+        return defaults.string(forKey: Self.firstSessionKey) == session
     }
 
     func recordMoment() {
         noteSession()
-        defaults.set(moments + 1, forKey: Key.moments)
+        defaults.set(moments + 1, forKey: momentsKey)
     }
 
     func markShown(at date: Date, version: String) {
-        defaults.set(date, forKey: Key.shownAt)
-        defaults.set(version, forKey: Key.shownVersion)
-        defaults.set(0, forKey: Key.moments)
+        defaults.set(date, forKey: shownAtKey)
+        defaults.set(version, forKey: shownVersionKey)
+        defaults.set(0, forKey: momentsKey)
     }
 
     func isEligible(rules: SupportHelpfulPromptRules, version: String, now: Date, session: String = currentSession,
@@ -87,19 +125,26 @@ struct HelpfulPromptStore {
         }
         return true
     }
+
+    /// True when the rules are met, and then counts it as done (moments back to 0, this version used).
+    func takeRequest(rules: SupportHelpfulPromptRules, version: String, now: Date = Date(), session: String = currentSession,
+                     calendar: Calendar = .current) -> Bool {
+        guard isEligible(rules: rules, version: version, now: now, session: session, calendar: calendar) else { return false }
+        markShown(at: now, version: version)
+        return true
+    }
 }
 
-/// "Is <App> helping you?" with "Yes, a lot", "Not really" and "Ask me later". Put it on the screen
-/// of a success moment (a completed fast, a finished workout): it only takes space when the rules allow.
-/// "Yes" asks StoreKit for the rating prompt; "Not really" opens "Tell us more", which sends a ticket.
-/// The card never mentions ratings or stars (App Review guideline 5.6.1).
+/// An optional "Tell us what you think" card. A tap opens "Tell us more" (chips and a text field),
+/// which sends a ticket. It has nothing to do with App Store reviews: the review prompt comes from
+/// `SupportKit.recordSuccessMoment()` and the system API (App Review guideline 5.6.1). Put it on the
+/// screen of a success moment: it only takes space when the rules allow.
 public struct SupportHelpfulCard: View {
-    @Environment(\.requestReview) private var requestReview
     @State private var phase: Phase
     @State private var recordedShown = false
     @State private var showsFeedback = false
 
-    enum Phase: Equatable { case hidden, asking, thanks, sent }
+    enum Phase: Equatable { case hidden, asking, sent }
 
     public init() {
         _phase = State(initialValue: Self.isDue() ? .asking : .hidden)
@@ -122,7 +167,6 @@ public struct SupportHelpfulCard: View {
             switch phase {
             case .hidden: EmptyView()
             case .asking: asking.onAppear(perform: recordShown)
-            case .thanks: thanks(L10n.helpfulThanks)
             case .sent: thanks(L10n.helpfulSent)
             }
         }
@@ -136,42 +180,33 @@ public struct SupportHelpfulCard: View {
         }
     }
 
-    private var appName: String { SupportKit.context.appName }
-
     private var asking: some View {
         VStack(spacing: 14) {
             VStack(spacing: 4) {
-                Text(verbatim: L10n.helpfulTitle(appName))
+                Text(verbatim: L10n.feedbackCardTitle)
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(Color.primary)
                     .accessibilityAddTraits(.isHeader)
-                Text(verbatim: L10n.helpfulSubtitle)
+                Text(verbatim: L10n.feedbackCardSubtitle)
                     .font(.subheadline)
                     .foregroundStyle(Color.secondary)
             }
             .multilineTextAlignment(.center)
-            HStack(spacing: 10) {
-                Button {
-                    answer(.yes)
-                } label: {
-                    Text(verbatim: L10n.helpfulYes).font(.headline).frame(maxWidth: .infinity, minHeight: 32)
-                }
-                .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("support.helpful.yes")
-                Button {
-                    answer(.no)
-                } label: {
-                    Text(verbatim: L10n.helpfulNo).font(.headline).frame(maxWidth: .infinity, minHeight: 32)
-                }
-                .buttonStyle(.bordered)
-                .accessibilityIdentifier("support.helpful.no")
+            Button {
+                SupportKit.emit(.helpfulCardAnswered(.feedback))
+                showsFeedback = true
+            } label: {
+                Text(verbatim: L10n.feedbackCardAction).font(.headline).frame(maxWidth: .infinity, minHeight: 32)
             }
+            .buttonStyle(.borderedProminent)
             .buttonBorderShape(.roundedRectangle(radius: 12))
             .controlSize(.large)
+            .accessibilityIdentifier("support.helpful.feedback")
             Button {
-                answer(.later)
+                SupportKit.emit(.helpfulCardAnswered(.later))
+                phase = .hidden
             } label: {
-                Text(verbatim: L10n.helpfulLater).font(.subheadline).foregroundStyle(Color.secondary)
+                Text(verbatim: L10n.feedbackCardDismiss).font(.subheadline).foregroundStyle(Color.secondary)
                     .frame(minHeight: 32)
             }
             .buttonStyle(.plain)
@@ -206,23 +241,6 @@ public struct SupportHelpfulCard: View {
         recordedShown = true
         HelpfulPromptStore().markShown(at: Date(), version: SupportKit.context.version)
         SupportKit.emit(.helpfulCardShown)
-    }
-
-    private func answer(_ answer: SupportHelpfulAnswer) {
-        SupportKit.emit(.helpfulCardAnswered(answer))
-        switch answer {
-        case .yes:
-            phase = .thanks
-            Task {
-                try? await Task.sleep(for: .milliseconds(350))
-                requestReview()
-                SupportKit.emit(.reviewRequested)
-            }
-        case .no:
-            showsFeedback = true
-        case .later:
-            phase = .hidden
-        }
     }
 }
 

@@ -237,7 +237,7 @@ struct WhatsNewTests {
     }
 }
 
-@Suite("Is it helping?")
+@Suite("Feedback card and review request")
 struct HelpfulPromptTests {
     private let now = Date(timeIntervalSince1970: 1_800_000_000)
     private let rules = SupportHelpfulPromptRules()
@@ -274,6 +274,34 @@ struct HelpfulPromptTests {
         #expect(!store.isEligible(rules: rules, version: "5.5", now: now.addingTimeInterval(200 * 86_400), session: "later", calendar: utc))
         #expect(!store.isEligible(rules: rules, version: "5.6", now: now.addingTimeInterval(89 * 86_400), session: "later", calendar: utc))
         #expect(store.isEligible(rules: rules, version: "5.6", now: now.addingTimeInterval(90 * 86_400), session: "later", calendar: utc))
+    }
+
+    @Test func theReviewRequestFollowsTheSameRulesAndIsTakenOnce() {
+        let suite = defaults()
+        let review = HelpfulPromptStore(defaults: suite, track: .review)
+        review.noteSession("install")
+        for _ in 0..<3 { review.recordMoment() }
+        #expect(!review.takeRequest(rules: rules, version: "5.5", now: now, session: "install", calendar: utc))
+        #expect(review.moments == 3)
+        #expect(review.takeRequest(rules: rules, version: "5.5", now: now, session: "later", calendar: utc))
+        #expect(review.moments == 0)
+        for _ in 0..<3 { review.recordMoment() }
+        #expect(!review.takeRequest(rules: rules, version: "5.5", now: now.addingTimeInterval(200 * 86_400), session: "later", calendar: utc))
+        #expect(!review.takeRequest(rules: rules, version: "5.6", now: now.addingTimeInterval(89 * 86_400), session: "later", calendar: utc))
+        #expect(review.takeRequest(rules: rules, version: "5.6", now: now.addingTimeInterval(90 * 86_400), session: "later", calendar: utc))
+    }
+
+    @Test func theCardAndTheReviewRequestDoNotShareCounters() {
+        let suite = defaults()
+        let card = HelpfulPromptStore(defaults: suite)
+        let review = HelpfulPromptStore(defaults: suite, track: .review)
+        card.noteSession("install")
+        for _ in 0..<3 { card.recordMoment(); review.recordMoment() }
+        card.markShown(at: now, version: "5.5")
+        #expect(card.moments == 0)
+        #expect(review.moments == 3)
+        #expect(review.shownVersion == nil)
+        #expect(review.isEligible(rules: rules, version: "5.5", now: now, session: "later", calendar: utc))
     }
 
     @Test func theFirstSessionIsTheOneThePackageFirstRanIn() {
@@ -325,8 +353,10 @@ struct HelpfulPromptTests {
     }
 
     @Test func eventsHaveAnalyticsNames() {
-        #expect(SupportEvent.helpfulCardAnswered(.no).name == "support_helpful_answered")
-        #expect(SupportEvent.helpfulCardAnswered(.no).parameters == ["answer": "no"])
+        #expect(SupportEvent.helpfulCardAnswered(.feedback).name == "support_helpful_answered")
+        #expect(SupportEvent.helpfulCardAnswered(.feedback).parameters == ["answer": "feedback"])
+        #expect(SupportEvent.helpfulCardAnswered(.later).parameters == ["answer": "later"])
+        #expect(SupportEvent.reviewRequested.name == "support_review_requested")
         #expect(SupportEvent.helpfulFeedbackSent(reason: .tooExpensive).parameters == ["reason": "too_expensive"])
         #expect(SupportEvent.pushPermission(granted: true).parameters == ["granted": "true"])
     }

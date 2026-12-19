@@ -2,6 +2,22 @@
 
 All notable changes to this package. Apps pin an exact version; see the README.
 
+## 0.3.1 (2026-12-18)
+
+The package no longer asks "Is <App> helping you?" before the review prompt: that filters reviews by sentiment (App Review guideline 5.6.1). No API change; apps update without touching code.
+
+### Changed
+- `recordSuccessMoment()` asks Apple for the App Store review prompt directly (`AppStore.requestReview(in:)`, `SKStoreReviewController` before iOS 18) when the rules are met: 3 moments, once per version, 90 days, never in the first session (`helpfulPromptRules`). It waits one second and needs a foreground scene. iOS decides whether the prompt shows. The review rules keep their own counters, separate from the card's.
+- `SupportHelpfulCard` is now an optional "Tell us what you think" card ("Share feedback" / "Not now"). A tap opens the "Tell us more" form, which sends a ticket. It has no rating button and no path to the review prompt. Same visibility rules as before.
+- The feedback sheet heading is now "What’s on your mind?" (it was "Sorry it’s not there yet").
+- Strings: `feedbackCard.title`, `.subtitle`, `.action` and `.dismiss` in the 18 languages; `feedback.heading` retranslated. `helpful.title`, `.subtitle`, `.yes`, `.no`, `.later` and `.thanks` are gone.
+
+### Events
+- `support_review_requested` now means `recordSuccessMoment()` asked Apple for the review prompt. Before it fired after tapping "Yes" on the card.
+- `support_helpful_shown` is unchanged (the card appeared).
+- `support_helpful_answered`: `answer` is now `feedback` (opened the form) or `later` ("Not now"). `yes` and `no` are no longer sent and are deprecated in `SupportHelpfulAnswer`.
+- `support_helpful_feedback_sent{reason}` is unchanged.
+
 ## 0.3.0 (2026-12-18)
 
 Notifications, "You asked, we built it" and "Is <App> helping you?". Nothing from 0.2 changes: an app that updates without new calls works as before.

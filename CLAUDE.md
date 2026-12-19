@@ -27,7 +27,7 @@ El contrato con el backend está en `~/ld-coding/support/docs/spec.md` y en los 
 - 0.3:
   - Push: `enablePushNotifications()`, `registerPushToken(_:)`, `handleNotification(_:)`, `presentationOptions(for:)` y
     `pushEnvironment` (`Push/SupportPush.swift`). El permiso se pide después de un ticket, una respuesta o un voto, nunca al abrir.
-  - `.supportWhatsNew()` (`WhatsNew/`) y `SupportHelpfulCard` + `recordSuccessMoment()` (`Helpful/`). Eventos para analytics
+  - `.supportWhatsNew()` (`WhatsNew/`) y `SupportHelpfulCard` (feedback opcional) + `recordSuccessMoment()` (pide la reseña a Apple) (`Helpful/`). Eventos para analytics
     en `SupportKit.onEvent`.
 - Capas:
   - `Networking/`: `HTTPTransport`, `SessionAuthenticator` (sesión `sps_` en Keychain) y `SupportAPI`, detrás del
@@ -52,8 +52,9 @@ El contrato con el backend está en `~/ld-coding/support/docs/spec.md` y en los 
 - Un string nuevo va en los 18 idiomas de `Resources/Localizable.xcstrings` (en, es, es-AR, es-MX, pt-BR, de, fr,
   it, ja, ko, zh-Hans, zh-Hant, tr, id, pl, vi, nl, sv) y en `LocalizationTests`. es-AR con voseo.
 - Nunca claves reales en el repo (el Example usa el demo o variables de entorno).
-- La tarjeta "¿te está sirviendo?" nunca habla de reseñas, calificaciones ni estrellas (guideline 5.6.1). `LocalizationTests`
-  lo chequea en los 18 idiomas.
+- Guideline 5.6.1: la reseña se pide directo con la API de Apple desde `recordSuccessMoment()`, sin pregunta propia antes.
+  `SupportHelpfulCard` es solo feedback ("Contanos qué te parece"): sin botón de rating ni ruta a la reseña, y sus strings
+  nunca hablan de reseñas, calificaciones ni estrellas (`LocalizationTests` lo chequea en los 18 idiomas).
 - Un cambio en el payload de push (`support-api/api/services/push.go`) se refleja en `SupportPushPayload` y en `PushTests`.
 
 ## Cómo validar

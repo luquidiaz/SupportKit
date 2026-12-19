@@ -9,14 +9,14 @@ public enum SupportEvent: Equatable, Sendable {
     case pushOpened(kind: String)
     /// The "You asked, we built it" sheet appeared with this many ideas.
     case whatsNewShown(count: Int)
-    /// The "Is <App> helping you?" card appeared.
+    /// The "Tell us what you think" card appeared.
     case helpfulCardShown
-    /// The person answered the card.
+    /// The person tapped the card: `.feedback` opened the form, `.later` dismissed it.
     case helpfulCardAnswered(SupportHelpfulAnswer)
-    /// After "Yes": the package asked StoreKit for the App Store rating prompt
-    /// (iOS decides whether it shows).
+    /// `recordSuccessMoment()` met the rules and the package asked Apple for the App Store review
+    /// prompt (iOS decides whether it shows). Since 0.3.1 it has nothing to do with the card.
     case reviewRequested
-    /// After "Not really": the feedback was sent as a ticket.
+    /// The feedback from the card was sent as a ticket.
     case helpfulFeedbackSent(reason: SupportFeedbackReason?)
 
     /// A snake_case name for analytics (`support_push_permission`, …).
@@ -45,11 +45,18 @@ public enum SupportEvent: Equatable, Sendable {
     }
 }
 
-/// An answer to "Is <App> helping you?".
+/// What the person did with the "Tell us what you think" card.
 public enum SupportHelpfulAnswer: String, Sendable {
+    /// Not sent since 0.3.1: the card no longer asks a question.
+    @available(*, deprecated, message: "The card no longer asks a question; it is not sent since 0.3.1.")
     case yes
+    /// Not sent since 0.3.1: replaced by `feedback`.
+    @available(*, deprecated, message: "Replaced by .feedback; it is not sent since 0.3.1.")
     case no
+    /// Dismissed ("Not now").
     case later
+    /// Opened the feedback form.
+    case feedback
 }
 
 /// Why it isn't helping, from the chips of "Tell us more".
